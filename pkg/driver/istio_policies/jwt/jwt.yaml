@@ -1,0 +1,27 @@
+apiVersion: security.istio.io/v1
+kind: RequestAuthentication
+metadata:
+  name: $APP_NAME
+  namespace: default
+spec:
+  selector:
+    matchLabels:
+      app: $APP_NAME # warm-function-8507224959361645504-00001
+  jwtRules:
+    - issuer: "testing@secure.istio.io"
+      jwksUri: "https://raw.githubusercontent.com/istio/istio/release-1.26/security/tools/jwt/samples/jwks.json"
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: $APP_NAME
+  namespace: default
+spec:
+  selector:
+    matchLabels:
+      app: $APP_NAME # warm-function-8507224959361645504-00001
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            requestPrincipals: ["testing@secure.istio.io/testing@secure.istio.io"]
