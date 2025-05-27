@@ -114,6 +114,8 @@ func applyPerClusterPolicies(functions []*common.Function) {
 	executePolicy(append([]string{"./pkg/driver/istio_policies/rate_limiting/apply.sh"}, extractAllFunctionNames(functions)...))
 	executePolicy(append([]string{"./pkg/driver/istio_policies/mutual_tls/apply.sh"}))
 	executePolicy(append([]string{"./pkg/driver/istio_policies/telemetry/apply.sh"}))
+
+	log.Infof("Finished applying per-cluster Istio policies!")
 }
 
 func applyPerFunctionPolicies(function *common.Function) {
