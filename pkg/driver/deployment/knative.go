@@ -66,31 +66,77 @@ func (*knativeDeployer) Deploy(cfg *config.Configuration) {
 				knativeConfig.EndpointPort,
 				knativeConfig.AutoscalingMetric,
 			)
+
+			applyPerFunctionPolicies(cfg.Functions[i])
 		}()
 	}
 
 	deployed.Wait()
+
+	applyPerClusterPolicies(cfg.Functions)
 }
 
 func (*knativeDeployer) Clean() {
-	cmd := exec.Command("kn", "service", "delete", "--all")
+	command := exec.Command("kn", "service", "delete", "--all")
 
 	var out bytes.Buffer
-	cmd.Stdout = &out
+	command.Stdout = &out
 
-	if err := cmd.Run(); err != nil {
+	if err := command.Run(); err != nil {
 		log.Errorf("Unable to delete Knative services - %s", err)
 	}
 	preDepCmd := exec.Command("kubectl", "delete", "pods", "--all")
 	preDepCmd.Stdout = &out
 	if err := preDepCmd.Run(); err != nil {
-		log.Error("Unable to clean up predeployment files")
+		log.Error("Unable to clean up pre-deployment files")
 	}
 	preDepCmd = exec.Command("kubectl", "delete", "services", "--all")
 	preDepCmd.Stdout = &out
 	if err := preDepCmd.Run(); err != nil {
-		log.Error("Unable to clean up predeployment files")
+		log.Error("Unable to clean up pre-deployment files")
 	}
+}
+
+func extractAllFunctionNames(functions []*common.Function) []string {
+	var result []string
+	for _, function := range functions {
+		result = append(result, fmt.Sprintf("%s.%s.%s", function.Name, namespace, bareMetalLbGateway))
+	}
+
+	return result
+}
+
+func applyPerClusterPolicies(functions []*common.Function) {
+	executePolicy(append([]string{"./pkg/driver/istio_policies/rate_limiting/apply.sh"}, extractAllFunctionNames(functions)...))
+	executePolicy(append([]string{"./pkg/driver/istio_policies/mutual_tls/apply.sh"}))
+}
+
+func applyPerFunctionPolicies(function *common.Function) {
+	// NOTE: add the following command
+	// TODO: kubectl label namespace default istio-injection=enabled --overwrite
+	// TODO: kubectl apply -f https://raw.githubusercontent.com/istio/istio/release-1.20/samples/addons/extras/zipkin.yaml
+
+	policies := [][]string{
+		{"./pkg/driver/istio_policies/allow_post_only/apply.sh", function.Name},
+		{"./pkg/driver/istio_policies/circuit_breaking/apply.sh", function.Name, function.Endpoint},
+		{"./pkg/driver/istio_policies/jwt/apply.sh", function.Name},
+		{"./pkg/driver/istio_policies/retry_policy/apply.sh", function.Name, function.Endpoint},
+		{"./pkg/driver/istio_policies/sidecar/apply.sh", function.Name},
+	}
+
+	for _, policy := range policies {
+		executePolicy(policy)
+	}
+}
+
+func executePolicy(policy []string) {
+	err := exec.Command("bash", policy...).Run()
+	if err != nil {
+		log.Errorf("Failed to apply Istio policy %v", policy)
+		return
+	}
+
+	log.Infof("Successfully applied Istio policy %v", policy)
 }
 
 func knativeDeploySingleFunction(function *common.Function, yamlPath string, isPartiallyPanic bool, endpointPort int, autoscalingMetric string) bool {

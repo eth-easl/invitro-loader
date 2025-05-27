@@ -1,0 +1,7 @@
+allow_post_only/gen_*.yaml
+circuit_breaking/gen_*.yaml
+jwt/gen_*.yaml
+mutual_tls/gen_*.yaml
+rate_limiting/gen_0_rate_limiter_adapted.yaml
+retry_policy/gen_*.yaml
+sidecar/gen_*.yaml

@@ -1,0 +1,18 @@
+apiVersion: networking.istio.io/v1beta1
+kind: Sidecar
+metadata:
+  name: $APP_NAME
+  namespace: default
+spec:
+  workloadSelector:
+    labels:
+      app: $APP_NAME
+  ingress:
+    - port:
+        number: 80
+        protocol: HTTP
+        name: ingresshttp
+      #defaultEndpoint: unix:///var/run/someuds.sock
+  egress:
+    - hosts:
+        - "istio-system/*"

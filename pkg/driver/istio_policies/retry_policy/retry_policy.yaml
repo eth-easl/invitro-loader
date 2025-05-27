@@ -1,0 +1,15 @@
+apiVersion: networking.istio.io/v1alpha3
+kind: VirtualService
+metadata:
+  name: $FUNCTION_NAME
+  namespace: default
+spec:
+  hosts:
+    - $FUNCTION_URL
+  http:
+    - route:
+        - destination:
+            host: $FUNCTION_URL
+      retries:
+        attempts: 3
+        perTryTimeout: 250ms
