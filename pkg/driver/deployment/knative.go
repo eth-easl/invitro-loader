@@ -48,6 +48,8 @@ func newKnativeDeployerConfiguration(cfg *config.Configuration) knativeDeploymen
 func (*knativeDeployer) Deploy(cfg *config.Configuration) {
 	knativeConfig := newKnativeDeployerConfiguration(cfg)
 
+	applyPerClusterPolicies(cfg.Functions)
+
 	queue := make(chan struct{}, runtime.NumCPU()) // message queue as a sync method
 	deployed := sync.WaitGroup{}
 	deployed.Add(len(cfg.Functions))
@@ -72,8 +74,6 @@ func (*knativeDeployer) Deploy(cfg *config.Configuration) {
 	}
 
 	deployed.Wait()
-
-	applyPerClusterPolicies(cfg.Functions)
 }
 
 func (*knativeDeployer) Clean() {
@@ -97,10 +97,14 @@ func (*knativeDeployer) Clean() {
 	}
 }
 
+func functionURLWithoutPort(name string) string {
+	return fmt.Sprintf("%s.%s.%s", name, namespace, bareMetalLbGateway)
+}
+
 func extractAllFunctionNames(functions []*common.Function) []string {
 	var result []string
 	for _, function := range functions {
-		result = append(result, fmt.Sprintf("%s.%s.%s", function.Name, namespace, bareMetalLbGateway))
+		result = append(result, functionURLWithoutPort(function.Name))
 	}
 
 	return result
@@ -109,6 +113,7 @@ func extractAllFunctionNames(functions []*common.Function) []string {
 func applyPerClusterPolicies(functions []*common.Function) {
 	executePolicy(append([]string{"./pkg/driver/istio_policies/rate_limiting/apply.sh"}, extractAllFunctionNames(functions)...))
 	executePolicy(append([]string{"./pkg/driver/istio_policies/mutual_tls/apply.sh"}))
+	executePolicy(append([]string{"./pkg/driver/istio_policies/telemetry/apply.sh"}))
 }
 
 func applyPerFunctionPolicies(function *common.Function) {
@@ -118,9 +123,9 @@ func applyPerFunctionPolicies(function *common.Function) {
 
 	policies := [][]string{
 		{"./pkg/driver/istio_policies/allow_post_only/apply.sh", function.Name},
-		{"./pkg/driver/istio_policies/circuit_breaking/apply.sh", function.Name, function.Endpoint},
+		{"./pkg/driver/istio_policies/circuit_breaking/apply.sh", function.Name, functionURLWithoutPort(function.Name)},
 		{"./pkg/driver/istio_policies/jwt/apply.sh", function.Name},
-		{"./pkg/driver/istio_policies/retry_policy/apply.sh", function.Name, function.Endpoint},
+		{"./pkg/driver/istio_policies/retry_policy/apply.sh", function.Name, functionURLWithoutPort(function.Name)},
 		{"./pkg/driver/istio_policies/sidecar/apply.sh", function.Name},
 	}
 
