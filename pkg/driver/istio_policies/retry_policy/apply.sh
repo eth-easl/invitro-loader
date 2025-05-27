@@ -2,6 +2,7 @@
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" > /dev/null 2>&1 && pwd)"
 
+export APP_NAME=$1
 export POLICY_NAME="retry-$1"
 export FUNCTION_URL=$2
 
