@@ -1,7 +1,7 @@
 apiVersion: security.istio.io/v1
 kind: RequestAuthentication
 metadata:
-  name: $APP_NAME
+  name: $RA_POLICY_NAME
   namespace: default
 spec:
   selector:
@@ -14,7 +14,7 @@ spec:
 apiVersion: security.istio.io/v1
 kind: AuthorizationPolicy
 metadata:
-  name: $APP_NAME
+  name: $AP_POLICY_NAME
   namespace: default
 spec:
   selector:

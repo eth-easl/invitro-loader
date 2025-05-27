@@ -1,7 +1,7 @@
 apiVersion: networking.istio.io/v1beta1
 kind: DestinationRule
 metadata:
-  name: $FUNCTION_NAME # warm-function-1309213422137364821
+  name: $POLICY_NAME # warm-function-1309213422137364821
   namespace: default
 spec:
   host: "$FUNCTION_URL" # "warm-function-1309213422137364821.default.10.200.3.4.sslip.io"

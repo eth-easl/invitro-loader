@@ -1,7 +1,7 @@
 apiVersion: security.istio.io/v1beta1
 kind: AuthorizationPolicy
 metadata:
-  name: $APP_NAME # warm-function-8507224959361645504-00001
+  name: $POLICY_NAME # warm-function-8507224959361645504-00001
   namespace: default
 spec:
   selector:
