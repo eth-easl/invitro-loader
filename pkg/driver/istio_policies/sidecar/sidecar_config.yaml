@@ -1,7 +1,7 @@
 apiVersion: networking.istio.io/v1beta1
 kind: Sidecar
 metadata:
-  name: $APP_NAME
+  name: $POLICY_NAME
   namespace: default
 spec:
   workloadSelector:

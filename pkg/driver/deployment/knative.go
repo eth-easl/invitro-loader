@@ -124,11 +124,11 @@ func applyPerFunctionPolicies(function *common.Function) {
 	// TODO: kubectl apply -f https://raw.githubusercontent.com/istio/istio/release-1.20/samples/addons/extras/zipkin.yaml
 
 	policies := [][]string{
-		{"./pkg/driver/istio_policies/allow_post_only/apply.sh", function.Name},
-		{"./pkg/driver/istio_policies/circuit_breaking/apply.sh", function.Name, functionURLWithoutPort(function.Name)},
-		{"./pkg/driver/istio_policies/jwt/apply.sh", function.Name},
-		{"./pkg/driver/istio_policies/retry_policy/apply.sh", function.Name, functionURLWithoutPort(function.Name)},
-		{"./pkg/driver/istio_policies/sidecar/apply.sh", function.Name},
+		//{"./pkg/driver/istio_policies/allow_post_only/apply.sh", function.Name},
+		//{"./pkg/driver/istio_policies/circuit_breaking/apply.sh", function.Name, functionURLWithoutPort(function.Name)},
+		//{"./pkg/driver/istio_policies/jwt/apply.sh", function.Name},
+		//{"./pkg/driver/istio_policies/retry_policy/apply.sh", function.Name, functionURLWithoutPort(function.Name)},
+		//{"./pkg/driver/istio_policies/sidecar/apply.sh", function.Name},
 	}
 
 	for _, policy := range policies {
