@@ -1,0 +1,25 @@
+apiVersion: policy.linkerd.io/v1beta3
+kind: Server
+metadata:
+  namespace: default
+  name: $POLICY_NAME # warm-function-1590642147241622798-server
+spec:
+  accessPolicy: all-unauthenticated
+  podSelector:
+    matchLabels:
+      app: $APP_SELECTOR # warm-function-1590642147241622798-00001
+  port: 8013
+  proxyProtocol: HTTP/2
+---
+apiVersion: policy.linkerd.io/v1alpha1
+kind: HTTPLocalRateLimitPolicy
+metadata:
+  namespace: default
+  name: web-http
+spec:
+  targetRef:
+    group: policy.linkerd.io
+    kind: Server
+    name: $POLICY_NAME # warm-function-1590642147241622798-server
+  identity:
+    requestsPerSecond: 1
