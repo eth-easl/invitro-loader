@@ -1,0 +1,29 @@
+apiVersion: policy.linkerd.io/v1beta3
+kind: Server
+metadata:
+  namespace: default
+  name: $SERVER_POLICY # warm-function-1590642147241622798-server
+spec:
+  accessPolicy: all-unauthenticated
+  podSelector:
+    matchLabels:
+      app: $APP_SELECTOR # warm-function-1590642147241622798-00001
+  port: 8013
+  proxyProtocol: HTTP/2
+---
+apiVersion: policy.linkerd.io/v1beta1
+kind: HTTPRoute
+metadata:
+  name: $POLICY_NAME
+  namespace: default
+spec:
+  parentRefs:
+    - name: $SERVER_POLICY
+      kind: Server
+      group: policy.linkerd.io
+  rules:
+    - matches:
+        - path:
+            value: "/"
+            type: "PathPrefix"
+          method: POST
