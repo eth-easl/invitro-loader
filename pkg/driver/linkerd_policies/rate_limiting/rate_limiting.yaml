@@ -22,4 +22,4 @@ spec:
     kind: Server
     name: $POLICY_NAME # warm-function-1590642147241622798-server
   identity:
-    requestsPerSecond: 1
+    requestsPerSecond: 10000
