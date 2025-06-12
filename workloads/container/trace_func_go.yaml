@@ -19,18 +19,20 @@ spec:
 
         #sidecar.istio.io/inject: "true"
         #sidecar.istio.io/logLevel: "debug"
+
+        config.linkerd.io/pod-inbound-ports: "80"
     spec:
       containerConcurrency: 1
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
             nodeSelectorTerms:
-            - matchExpressions:
-              - key: loader-nodetype
-                operator: In
-                values:
-                - worker
-                - singlenode
+              - matchExpressions:
+                  - key: loader-nodetype
+                    operator: In
+                    values:
+                      - worker
+                      - singlenode
       containers:
         - image: ghcr.io/vhive-serverless/invitro_trace_function:latest
           # imagePullPolicy: Always  # No need if the tag is `latest`.
