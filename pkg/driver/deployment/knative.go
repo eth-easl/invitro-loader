@@ -8,6 +8,7 @@ import (
 	"regexp"
 	"runtime"
 	"strconv"
+	"strings"
 	"sync"
 
 	"github.com/go-cmd/cmd"
@@ -23,6 +24,13 @@ const (
 
 var (
 	urlRegex = regexp.MustCompile("at URL:\nhttp://([^\n]+)")
+)
+
+type ServiceMeshType int
+
+const (
+	IstioServiceMesh ServiceMeshType = iota
+	LinkerdServiceMesh
 )
 
 type knativeDeployer struct{}
@@ -45,10 +53,23 @@ func newKnativeDeployerConfiguration(cfg *config.Configuration) knativeDeploymen
 	}
 }
 
+func convertServiceMesh(system string) ServiceMeshType {
+	switch strings.ToLower(system) {
+	case "istio":
+		return IstioServiceMesh
+	case "linkerd":
+		return LinkerdServiceMesh
+	default:
+		log.Error("Unsupported service mesh type - ", system)
+	}
+
+	return IstioServiceMesh
+}
+
 func (*knativeDeployer) Deploy(cfg *config.Configuration) {
 	knativeConfig := newKnativeDeployerConfiguration(cfg)
 
-	applyPerClusterPolicies(cfg.Functions)
+	applyPerClusterPolicies(convertServiceMesh(cfg.LoaderConfiguration.ServiceMesh), cfg.Functions)
 
 	queue := make(chan struct{}, runtime.NumCPU()) // message queue as a sync method
 	deployed := sync.WaitGroup{}
@@ -69,7 +90,7 @@ func (*knativeDeployer) Deploy(cfg *config.Configuration) {
 				knativeConfig.AutoscalingMetric,
 			)
 
-			applyPerFunctionPolicies(cfg.Functions[i])
+			applyPerFunctionPolicies(convertServiceMesh(cfg.LoaderConfiguration.ServiceMesh), cfg.Functions[i])
 		}()
 	}
 
@@ -110,25 +131,37 @@ func extractAllFunctionNames(functions []*common.Function) []string {
 	return result
 }
 
-func applyPerClusterPolicies(functions []*common.Function) {
-	executePolicy(append([]string{"./pkg/driver/istio_policies/rate_limiting/apply.sh"}, extractAllFunctionNames(functions)...))
-	executePolicy(append([]string{"./pkg/driver/istio_policies/mutual_tls/apply.sh"}))
-	executePolicy(append([]string{"./pkg/driver/istio_policies/telemetry/apply.sh"}))
+func applyPerClusterPolicies(serviceMesh ServiceMeshType, functions []*common.Function) {
+	if serviceMesh == IstioServiceMesh {
+		executePolicy(append([]string{"./pkg/driver/istio_policies/rate_limiting/apply.sh"}, extractAllFunctionNames(functions)...))
+		executePolicy(append([]string{"./pkg/driver/istio_policies/mutual_tls/apply.sh"}))
+		executePolicy(append([]string{"./pkg/driver/istio_policies/telemetry/apply.sh"}))
 
-	log.Infof("Finished applying per-cluster Istio policies!")
+		log.Infof("Finished applying per-cluster Istio policies!")
+	}
 }
 
-func applyPerFunctionPolicies(function *common.Function) {
-	// NOTE: add the following command
-	// TODO: kubectl label namespace default istio-injection=enabled --overwrite
-	// TODO: kubectl apply -f https://raw.githubusercontent.com/istio/istio/release-1.20/samples/addons/extras/zipkin.yaml
+func applyPerFunctionPolicies(serviceMesh ServiceMeshType, function *common.Function) {
+	var policies [][]string
 
-	policies := [][]string{
-		{"./pkg/driver/istio_policies/allow_post_only/apply.sh", function.Name},
-		{"./pkg/driver/istio_policies/circuit_breaking/apply.sh", function.Name, functionURLWithoutPort(function.Name)},
-		{"./pkg/driver/istio_policies/jwt/apply.sh", function.Name},
-		{"./pkg/driver/istio_policies/retry_policy/apply.sh", function.Name, functionURLWithoutPort(function.Name)},
-		{"./pkg/driver/istio_policies/sidecar/apply.sh", function.Name},
+	if serviceMesh == IstioServiceMesh {
+		// NOTE: add the following command
+		// TODO: kubectl label namespace default istio-injection=enabled --overwrite
+		// TODO: kubectl apply -f https://raw.githubusercontent.com/istio/istio/release-1.20/samples/addons/extras/zipkin.yaml
+
+		policies = [][]string{
+			{"./pkg/driver/istio_policies/allow_post_only/apply.sh", function.Name},
+			{"./pkg/driver/istio_policies/circuit_breaking/apply.sh", function.Name, functionURLWithoutPort(function.Name)},
+			{"./pkg/driver/istio_policies/jwt/apply.sh", function.Name},
+			{"./pkg/driver/istio_policies/retry_policy/apply.sh", function.Name, functionURLWithoutPort(function.Name)},
+			{"./pkg/driver/istio_policies/sidecar/apply.sh", function.Name},
+		}
+	} else if serviceMesh == LinkerdServiceMesh {
+		policies = [][]string{
+			{"./pkg/driver/linkerd_policies/allow_post_only/apply.sh", function.Name},
+			{"./pkg/driver/linkerd_policies/rate_limiting/apply.sh", function.Name},
+			{"./pkg/driver/linkerd_policies/retry_policy/apply.sh", function.Name},
+		}
 	}
 
 	for _, policy := range policies {

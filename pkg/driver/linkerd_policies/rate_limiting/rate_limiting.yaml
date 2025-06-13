@@ -15,7 +15,7 @@ apiVersion: policy.linkerd.io/v1alpha1
 kind: HTTPLocalRateLimitPolicy
 metadata:
   namespace: default
-  name: web-http
+  name: $RATE_LIMITING_POLICY_NAME
 spec:
   targetRef:
     group: policy.linkerd.io

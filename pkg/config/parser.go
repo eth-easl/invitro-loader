@@ -45,6 +45,7 @@ type LoaderConfiguration struct {
 	Seed int64 `json:"Seed"`
 
 	Platform       string `json:"Platform"`
+	ServiceMesh    string `json:"ServiceMesh"`
 	InvokeProtocol string `json:"InvokeProtocol"`
 	YAMLSelector   string `json:"YAMLSelector"`
 	EndpointPort   int    `json:"EndpointPort"`
