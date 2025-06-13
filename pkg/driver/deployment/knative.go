@@ -175,7 +175,7 @@ func executePolicy(policy []string) {
 		return
 	}
 
-	log.Infof("Successfully applied Istio policy %v", policy)
+	log.Infof("Successfully applied service mesh policy %v", policy)
 }
 
 func knativeDeploySingleFunction(function *common.Function, yamlPath string, isPartiallyPanic bool, endpointPort int, autoscalingMetric string) bool {
