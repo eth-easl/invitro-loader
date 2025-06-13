@@ -29,7 +29,8 @@ var (
 type ServiceMeshType int
 
 const (
-	IstioServiceMesh ServiceMeshType = iota
+	NoServiceMesh ServiceMeshType = iota
+	IstioServiceMesh
 	LinkerdServiceMesh
 )
 
@@ -60,10 +61,8 @@ func convertServiceMesh(system string) ServiceMeshType {
 	case "linkerd":
 		return LinkerdServiceMesh
 	default:
-		log.Error("Unsupported service mesh type - ", system)
+		return NoServiceMesh
 	}
-
-	return IstioServiceMesh
 }
 
 func (*knativeDeployer) Deploy(cfg *config.Configuration) {
