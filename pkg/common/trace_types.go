@@ -116,6 +116,8 @@ type Function struct {
 
 	// used only for dirigent workflows
 	WorkflowMetadata *WorkflowMetadata
+
+	FirstInvocationFired chan bool
 }
 
 type Node struct {
