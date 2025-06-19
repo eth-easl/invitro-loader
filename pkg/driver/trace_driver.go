@@ -127,6 +127,10 @@ func (d *Driver) invokeFunction(metadata *InvocationMetadata) {
 
 		success, record = d.Invoker.Invoke(function, runtimeSpecifications)
 
+		if metadata.IatIndex == 0 {
+			function.FirstInvocationFired <- true
+		}
+
 		if !success && (d.Configuration.LoaderConfiguration.DAGMode && invocationRetries == 0) {
 			log.Debugf("Invocation with for function %s with ID %s failed. Retrying Invocation", function.Name, metadata.InvocationID)
 			invocationRetries += 1

@@ -141,6 +141,8 @@ func CreateRPSFunctions(cfg *config.LoaderConfiguration, dcfg *config.DirigentCo
 
 			YAMLPath:            yamlPath,
 			ColdStartBusyLoopMs: busyLoopFor,
+
+			FirstInvocationFired: make(chan bool, 1),
 		})
 	}
 
@@ -173,6 +175,8 @@ func CreateRPSFunctions(cfg *config.LoaderConfiguration, dcfg *config.DirigentCo
 
 			YAMLPath:            yamlPath,
 			ColdStartBusyLoopMs: busyLoopFor,
+
+			FirstInvocationFired: make(chan bool, 1),
 		})
 	}
 

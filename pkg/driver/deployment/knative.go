@@ -3,6 +3,10 @@ package deployment
 import (
 	"bytes"
 	"fmt"
+	"github.com/go-cmd/cmd"
+	log "github.com/sirupsen/logrus"
+	"github.com/vhive-serverless/loader/pkg/common"
+	"github.com/vhive-serverless/loader/pkg/config"
 	"math"
 	"os/exec"
 	"regexp"
@@ -10,11 +14,6 @@ import (
 	"strconv"
 	"strings"
 	"sync"
-
-	"github.com/go-cmd/cmd"
-	log "github.com/sirupsen/logrus"
-	"github.com/vhive-serverless/loader/pkg/common"
-	"github.com/vhive-serverless/loader/pkg/config"
 )
 
 const (
@@ -142,18 +141,22 @@ func applyPerClusterPolicies(serviceMesh ServiceMeshType, functions []*common.Fu
 
 func applyPerFunctionPolicies(serviceMesh ServiceMeshType, function *common.Function) {
 	var policies [][]string
+	var policiesWithDelay [][]string
 
 	if serviceMesh == IstioServiceMesh {
 		// NOTE: add the following command
-		// TODO: kubectl label namespace default istio-injection=enabled --overwrite
+		// TODO: kubectl label namespace knative-serving default istio-injection=enabled --overwrite
 		// TODO: kubectl apply -f https://raw.githubusercontent.com/istio/istio/release-1.20/samples/addons/extras/zipkin.yaml
 
 		policies = [][]string{
-			{"./pkg/driver/istio_policies/allow_post_only/apply.sh", function.Name},
 			{"./pkg/driver/istio_policies/circuit_breaking/apply.sh", function.Name, functionURLWithoutPort(function.Name)},
-			{"./pkg/driver/istio_policies/jwt/apply.sh", function.Name},
 			{"./pkg/driver/istio_policies/retry_policy/apply.sh", function.Name, functionURLWithoutPort(function.Name)},
 			{"./pkg/driver/istio_policies/sidecar/apply.sh", function.Name},
+		}
+
+		policiesWithDelay = [][]string{
+			{"./pkg/driver/istio_policies/allow_post_only/apply.sh", function.Name},
+			{"./pkg/driver/istio_policies/jwt/apply.sh", function.Name},
 		}
 	} else if serviceMesh == LinkerdServiceMesh {
 		policies = [][]string{
@@ -166,6 +169,15 @@ func applyPerFunctionPolicies(serviceMesh ServiceMeshType, function *common.Func
 	for _, policy := range policies {
 		executePolicy(policy)
 	}
+
+	go func() {
+		// NOTE: this is because there is a bug in Istio that drops all the requests
+		<-function.FirstInvocationFired
+
+		for _, policy := range policiesWithDelay {
+			executePolicy(policy)
+		}
+	}()
 }
 
 func executePolicy(policy []string) {

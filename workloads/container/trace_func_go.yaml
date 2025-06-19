@@ -17,8 +17,8 @@ spec:
         autoscaling.knative.dev/metric: $AUTOSCALING_METRIC
         autoscaling.knative.dev/target: $AUTOSCALING_TARGET
 
-        #sidecar.istio.io/inject: "true"
-        #sidecar.istio.io/logLevel: "debug"
+        sidecar.istio.io/inject: "true"
+        sidecar.istio.io/logLevel: "debug"
 
         config.linkerd.io/pod-inbound-ports: "80"
     spec:
