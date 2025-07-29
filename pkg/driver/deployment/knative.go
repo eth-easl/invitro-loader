@@ -146,6 +146,7 @@ func applyPerFunctionPolicies(serviceMesh ServiceMeshType, function *common.Func
 	if serviceMesh == IstioServiceMesh {
 		// NOTE: add the following command
 		// TODO: kubectl label namespace knative-serving default istio-injection=enabled --overwrite
+		// TODO: kubectl rollout restart deployment/activator -n knative-serving
 		// TODO: kubectl apply -f https://raw.githubusercontent.com/istio/istio/release-1.20/samples/addons/extras/zipkin.yaml
 
 		policies = [][]string{

@@ -2,7 +2,7 @@
   "Seed": 42,
 
   "Platform": "Knative",
-  "ServiceMesh": "Linkerd",
+  "ServiceMesh": "Istio",
   "InvokeProtocol" : "grpc",
   "YAMLSelector": "container",
   "EndpointPort": 80,

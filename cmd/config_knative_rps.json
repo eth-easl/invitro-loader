@@ -2,7 +2,7 @@
   "Seed": 42,
 
   "Platform": "Knative",
-  "ServiceMesh": "Linkerd",
+  "ServiceMesh": "Istio",
   "InvokeProtocol" : "grpc",
   "YAMLSelector": "container",
   "EndpointPort": 80,
@@ -10,7 +10,7 @@
   "BusyLoopOnSandboxStartup": false,
 
   "RpsTarget": 1,
-  "RpsColdStartRatioPercentage": 100,
+  "RpsColdStartRatioPercentage": 0,
   "RpsCooldownSeconds": 10,
   "RpsImage": "ghcr.io/vhive-serverless/invitro_empty_function:latest",
   "RpsRuntimeMs": 10,
