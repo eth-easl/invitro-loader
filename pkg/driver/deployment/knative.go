@@ -132,8 +132,8 @@ func extractAllFunctionNames(functions []*common.Function) []string {
 func applyPerClusterPolicies(serviceMesh ServiceMeshType, functions []*common.Function) {
 	if serviceMesh == IstioServiceMesh {
 		executePolicy(append([]string{"./pkg/driver/istio_policies/rate_limiting/apply.sh"}, extractAllFunctionNames(functions)...))
-		executePolicy(append([]string{"./pkg/driver/istio_policies/mutual_tls/apply.sh"}))
-		executePolicy(append([]string{"./pkg/driver/istio_policies/telemetry/apply.sh"}))
+		executePolicy([]string{"./pkg/driver/istio_policies/mutual_tls/apply.sh"})
+		executePolicy([]string{"./pkg/driver/istio_policies/telemetry/apply.sh"})
 
 		log.Infof("Finished applying per-cluster Istio policies!")
 	}
