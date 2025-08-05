@@ -12,5 +12,7 @@
   "RpsDataSizeMB": 0.00,
 
   "Workflow": true,
-  "WorkflowConfigPath": "workloads/dandelion_workflows/config_basic_chain.json"
+  "WorkflowConfigPath": "workloads/dandelion_workflows/config_basic_chain.json",
+
+  "ServiceMeshConfigurationPath": "cmd/dirigent/config_service_mesh.json"
 }

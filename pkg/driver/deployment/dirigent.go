@@ -1,6 +1,7 @@
 package deployment
 
 import (
+	"encoding/json"
 	"fmt"
 	log "github.com/sirupsen/logrus"
 	"github.com/vhive-serverless/loader/pkg/common"
@@ -38,6 +39,7 @@ func newDirigentDeployerConfiguration(cfg *config.Configuration) dirigentDeploym
 
 func (d *dirigentDeployer) Deploy(cfg *config.Configuration) {
 	dirigentDeployerConfig := newDirigentDeployerConfiguration(cfg)
+	serviceMeshConfig := config.ReadServiceMeshConfiguration(cfg.DirigentConfiguration.ServiceMeshConfigurationPath)
 
 	endpoint := ""
 
@@ -51,7 +53,9 @@ func (d *dirigentDeployer) Deploy(cfg *config.Configuration) {
 		dMetadata := cfg.Functions[0].DirigentMetadata
 		if dMetadata == nil {
 			log.Fatalf("No Dirigent metadata for workflow %s", cfg.Functions[0].Name)
+			return
 		}
+
 		tmpNumArgs := dMetadata.NumArgs
 		tmpNumRets := dMetadata.NumRets
 
@@ -74,6 +78,7 @@ func (d *dirigentDeployer) Deploy(cfg *config.Configuration) {
 				cfg.DirigentConfiguration.BusyLoopOnSandboxStartup,
 				cfg.DirigentConfiguration.PrepullMode,
 				cfg.DirigentConfiguration.RpsRequestedGpu,
+				serviceMeshConfig,
 			)
 			endpoint = tmpFunction.Endpoint
 		}
@@ -98,8 +103,8 @@ func (d *dirigentDeployer) Deploy(cfg *config.Configuration) {
 				),
 			}
 		}
-		cfg.Functions = newFunctions
 
+		cfg.Functions = newFunctions
 	} else {
 		wg := &sync.WaitGroup{}
 		wg.Add(len(cfg.Functions))
@@ -118,6 +123,7 @@ func (d *dirigentDeployer) Deploy(cfg *config.Configuration) {
 					cfg.DirigentConfiguration.BusyLoopOnSandboxStartup,
 					cfg.DirigentConfiguration.PrepullMode,
 					cfg.DirigentConfiguration.RpsRequestedGpu,
+					serviceMeshConfig,
 				)
 			}(i)
 		}
@@ -152,27 +158,29 @@ var checkClient = &http.Client{
 	},
 }
 
-func deployDirigentFunction(function *common.Function, imagePath string, controlPlaneAddress string, busyLoopOnColdStart bool, prepullMode string, requestedGpu int) {
+func deployDirigentFunction(function *common.Function, imagePath string, controlPlaneAddress string, busyLoopOnColdStart bool, prepullMode string, requestedGpu int, serviceMeshConfig string) {
 	metadata := function.DirigentMetadata
 
 	if metadata == nil {
 		log.Fatalf("No Dirigent metadata for function %s", function.Name)
+		return
 	}
 
 	payload := url.Values{
-		"name":                {function.Name},
-		"image":               {imagePath},
-		"port_forwarding":     {strconv.Itoa(metadata.Port), metadata.Protocol},
-		"scaling_upper_bound": {strconv.Itoa(metadata.ScalingUpperBound)},
-		"scaling_lower_bound": {strconv.Itoa(metadata.ScalingLowerBound)},
-		"requested_cpu":       {strconv.Itoa(function.CPURequestsMilli)},
-		"requested_memory":    {strconv.Itoa(function.MemoryRequestsMiB)},
-		"env_vars":            metadata.EnvVars,     // FORMAT: arg1=value1 arg2=value2 ...
-		"program_args":        metadata.ProgramArgs, // FORMAT: arg1 arg2 ...
-		"prepull_mode":        {prepullMode},
-		"num_args":            {strconv.Itoa(metadata.NumArgs)},
-		"num_rets":            {strconv.Itoa(metadata.NumRets)},
-		"requested_gpu":       {strconv.Itoa(requestedGpu)},
+		"name":                  {function.Name},
+		"image":                 {imagePath},
+		"port_forwarding":       {strconv.Itoa(metadata.Port), metadata.Protocol},
+		"scaling_upper_bound":   {strconv.Itoa(metadata.ScalingUpperBound)},
+		"scaling_lower_bound":   {strconv.Itoa(metadata.ScalingLowerBound)},
+		"requested_cpu":         {strconv.Itoa(function.CPURequestsMilli)},
+		"requested_memory":      {strconv.Itoa(function.MemoryRequestsMiB)},
+		"env_vars":              metadata.EnvVars,     // FORMAT: arg1=value1 arg2=value2 ...
+		"program_args":          metadata.ProgramArgs, // FORMAT: arg1 arg2 ...
+		"prepull_mode":          {prepullMode},
+		"num_args":              {strconv.Itoa(metadata.NumArgs)},
+		"num_rets":              {strconv.Itoa(metadata.NumRets)},
+		"requested_gpu":         {strconv.Itoa(requestedGpu)},
+		"service_mesh_policies": {serviceMeshConfig},
 	}
 
 	if busyLoopOnColdStart {
@@ -200,14 +208,26 @@ func deployDirigentFunction(function *common.Function, imagePath string, control
 		return
 	}
 
-	endpoints := strings.Split(string(body), ";")
-	if len(endpoints) == 0 {
+	var answer RegistrationAnswer
+	err = json.Unmarshal(body, &answer)
+	if err != nil {
+		log.Errorf("Failed to unmarshal function registration answer - %v", err)
+		return
+	}
+
+	if len(answer.Endpoints) == 0 {
 		log.Error("Function registration returned no data plane(s).")
 		return
 	}
-	function.Endpoint = endpoints[rand.Intn(len(endpoints))]
+	function.Endpoint = answer.Endpoints[rand.Intn(len(answer.Endpoints))]
 
 	checkForRegistration(controlPlaneAddress, function.Name, prepullMode)
+}
+
+type RegistrationAnswer struct {
+	Success      bool     `json:"success"`
+	Endpoints    []string `json:"endpoints"`
+	JWTPublicKey string   `json:"jwt_public_key"`
 }
 
 func checkForRegistration(controlPlaneAddress, functionName, prepullMode string) {
@@ -236,6 +256,7 @@ func deployDirigentWorkflow(wf *common.Function, controlPlaneAddress string) []s
 	metadata := wf.DirigentMetadata
 	if metadata == nil {
 		log.Fatalf("No Dirigent metadata for workflow %s", wf.Name)
+		return nil
 	}
 
 	wfDescription, err := os.ReadFile(metadata.Image)
