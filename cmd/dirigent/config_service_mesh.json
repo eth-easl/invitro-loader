@@ -1,0 +1,48 @@
+{
+  "PacketInspector": {
+    "Filters": [
+      {
+        "Protocol": "HTTP",
+        "XPath": "Header.Method",
+        "AllowedValues": [
+          "POST"
+        ]
+      }
+    ]
+  },
+  "CircuitBreaker": {
+    "MaxTcpConnections": 1024,
+    "Http1MaxPendingRequests": 256,
+    "Http2MaxRequests": 256,
+    "MaxRequestsPerConnection": 256,
+    "OutlierMaxConsecutive5xxErrors": 3,
+    "OutlierInterval": 250,
+    "OutlierBaseEjectionTime": 250,
+    "OutlierEjectionPercent": 100
+  },
+  "JWT": {
+    "Enabled": true
+  },
+  "RateLimiter": {
+    "Granularity": 1,
+    "RequestsPerTimeUnit": 100,
+    "TimeGranularity": 0
+  },
+  "Retry": {
+    "MaxAttempts": 3,
+    "PerTryTimeoutMs": 250
+  },
+  "SidecarConfiguration": {
+    "AllowedPorts": [
+      80
+    ],
+    "AllowedProtocols": [
+      "TCP"
+    ]
+  },
+  "Telemetry": {
+    "SamplingRate": 50,
+    "TelemetryProvider": "zipkin",
+    "AccessLoggingEndpoint": "tba"
+  }
+}

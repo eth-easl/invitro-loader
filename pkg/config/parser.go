@@ -116,6 +116,8 @@ type DirigentConfig struct {
 
 	Workflow           bool   `json:"Workflow"`
 	WorkflowConfigPath string `json:"WorkflowConfigPath"`
+
+	ServiceMeshConfigurationPath string `json:"ServiceMeshConfigurationPath"`
 }
 
 func ReadConfigurationFile(path string) LoaderConfiguration {
@@ -193,4 +195,13 @@ func ReadDirigentConfig(cfg *LoaderConfiguration) *DirigentConfig {
 	}
 
 	return &config
+}
+
+func ReadServiceMeshConfiguration(path string) string {
+	byteValue, err := os.ReadFile(path)
+	if err != nil {
+		log.Fatalf("Failed to read service mesh config: %v", err)
+	}
+
+	return string(byteValue)
 }

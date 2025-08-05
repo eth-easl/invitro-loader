@@ -11,5 +11,7 @@
   "RpsImage": "docker.io/cvetkovic/dirigent_empty_function:latest",
   "RpsDataSizeMB": 0.00,
 
-  "Workflow": false
+  "Workflow": false,
+
+  "ServiceMeshConfigurationPath": "cmd/dirigent/config_service_mesh.json"
 }
