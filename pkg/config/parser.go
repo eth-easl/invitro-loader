@@ -47,6 +47,7 @@ type LoaderConfiguration struct {
 	Platform       string `json:"Platform"`
 	ServiceMesh    string `json:"ServiceMesh"`
 	InvokeProtocol string `json:"InvokeProtocol"`
+	RootCAPath     string `json:"RootCAPath"`
 	YAMLSelector   string `json:"YAMLSelector"`
 	EndpointPort   int    `json:"EndpointPort"`
 

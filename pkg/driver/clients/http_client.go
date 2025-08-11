@@ -40,7 +40,7 @@ func newHTTPInvoker(cfg *config.Configuration) *httpInvoker {
 	dcfg := cfg.DirigentConfiguration
 
 	return &httpInvoker{
-		client:      CreateHTTPClient(lcfg.GRPCFunctionTimeoutSeconds, lcfg.InvokeProtocol),
+		client:      CreateHTTPClient(lcfg.GRPCFunctionTimeoutSeconds, lcfg.InvokeProtocol, lcfg.RootCAPath),
 		loaderCfg:   lcfg,
 		dirigentCfg: dcfg,
 
@@ -114,9 +114,14 @@ func (i *httpInvoker) functionInvocationRequest(function *common.Function, runti
 		}
 	}
 
-	req, err := http.NewRequest("POST", fmt.Sprintf("http://%s", function.Endpoint), requestBody)
+	protocol := "http"
+	if strings.ToLower(i.loaderCfg.InvokeProtocol) == "https" {
+		protocol = "https"
+	}
+
+	req, err := http.NewRequest("POST", fmt.Sprintf("%s://%s", protocol, function.Endpoint), requestBody)
 	if err != nil {
-		log.Errorf("Failed to create a HTTP request - %v\n", err)
+		log.Errorf("Failed to create a %s request - %v\n", strings.ToUpper(protocol), err)
 		return nil
 	}
 

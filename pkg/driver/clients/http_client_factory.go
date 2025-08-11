@@ -3,14 +3,17 @@ package clients
 import (
 	"context"
 	"crypto/tls"
+	"crypto/x509"
 	"github.com/sirupsen/logrus"
 	"golang.org/x/net/http2"
+	"log"
 	"net"
 	"net/http"
+	"os"
 	"time"
 )
 
-func CreateHTTPClient(timeout int, invokeProtocol string) *http.Client {
+func CreateHTTPClient(timeout int, invokeProtocol string, rootCA string) *http.Client {
 	client := &http.Client{
 		Timeout: time.Duration(timeout) * time.Second,
 	}
@@ -20,6 +23,8 @@ func CreateHTTPClient(timeout int, invokeProtocol string) *http.Client {
 		client.Transport = getHttp1Transport(timeout)
 	case "http2":
 		client.Transport = getHttp2Transport()
+	case "https":
+		client.Transport = getHttpsTransport(rootCA)
 	case "grpc":
 	default:
 		logrus.Errorf("Invalid invoke protocol in the configuration file.")
@@ -47,4 +52,29 @@ func getHttp2Transport() *http2.Transport {
 			return net.Dial(network, addr)
 		},
 	}
+}
+
+func getHttpsTransport(rootCAPath string) *http.Transport {
+	transport := &http.Transport{
+		TLSClientConfig: &tls.Config{
+			// because of self-signed certificates
+			InsecureSkipVerify: true,
+		},
+	}
+
+	if rootCAPath != "" {
+		cert, err := os.ReadFile(rootCAPath)
+		if err != nil {
+			log.Fatalf("Root CA not found - %v", err)
+		}
+
+		certPool := x509.NewCertPool()
+		if ok := certPool.AppendCertsFromPEM(cert); !ok {
+			log.Fatalf("Unable to append Root CA to a certificate pool")
+		}
+
+		transport.TLSClientConfig.RootCAs = certPool
+	}
+
+	return transport
 }

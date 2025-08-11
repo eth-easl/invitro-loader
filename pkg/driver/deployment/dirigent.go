@@ -219,6 +219,7 @@ func deployDirigentFunction(function *common.Function, imagePath string, control
 		log.Error("Function registration returned no data plane(s).")
 		return
 	}
+	// TODO: add round robin here
 	function.Endpoint = answer.Endpoints[rand.Intn(len(answer.Endpoints))]
 
 	checkForRegistration(controlPlaneAddress, function.Name, prepullMode)

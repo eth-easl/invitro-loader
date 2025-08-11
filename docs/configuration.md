@@ -5,7 +5,7 @@
 | Seed                         | int64     | any                                                                 | 42                  | Seed for specification generator (for reproducibility)                                                                                                                                                                                   |
 | Platform                     | string    | Knative, OpenWhisk, AWSLambda, Dirigent                             | Knative             | The serverless platform the functions will be executed on                                                                                                                                                                                |
 | DirigentConfigPath [^9]      | string    | N/A                                                                 | ""                  | Path to the Dirigent configuration file                                                                                                                                                                                                  |
-| InvokeProtocol               | string    | grpc, http1, http2                                                  | N/A                 | Protocol to use to communicate with the sandbox                                                                                                                                                                                          |
+| InvokeProtocol               | string    | grpc, http1, http2, https                                           | N/A                 | Protocol to use to communicate with the sandbox                                                                                                                                                                                          |
 | YAMLSelector                 | string    | wimpy, container, firecracker                                       | container           | Service YAML depending on sandbox type                                                                                                                                                                                                   |
 | EndpointPort                 | int       | > 0                                                                 | 80                  | Port to be appended to the service URL                                                                                                                                                                                                   | 
 | RpsTarget                    | int       | >= 0                                                                | 0                   | Number of requests per second to issue                                                                                                                                                                                                   | 
@@ -31,7 +31,7 @@
 | EnableDAGDataset             | bool      | true/false                                                          | true                | Generate width and depth from dag_structure.csv in TracePath[^8]                                                                                                                                                                         |
 | Width                        | int       | > 0                                                                 | 2                   | Default width of DAG                                                                                                                                                                                                                     |
 | Depth                        | int       | > 0                                                                 | 2                   | Default depth of DAG                                                                                                                                                                                                                     |
-| VSwarm                       | bool      | true/false                                                          | false               | Execute vSwarm functions from mapper_output.json                               |
+| VSwarm                       | bool      | true/false                                                          | false               | Execute vSwarm functions from mapper_output.json                                                                                                                                                                                         |
 
 [^1]: To run RPS experiments replace the path with `RPS`.
 
@@ -54,9 +54,12 @@ Lambda; https://aws.amazon.com/about-aws/whats-new/2018/10/aws-lambda-supports-f
 [^6]: It is recommended that the first 10% of cold starts are discarded from the experiment results for low cold start
 RPS.
 
-[^7]: The generated DAGs consist of unique functions. The shape of each DAG is determined either ```Width,Depth``` or calculated based on ```EnableDAGDAtaset```.
+[^7]: The generated DAGs consist of unique functions. The shape of each DAG is determined either ```Width,Depth``` or
+calculated based on ```EnableDAGDAtaset```.
 
-[^8]: A [data sample](https://github.com/icanforce/Orion-OSDI22/blob/main/Public_Dataset/dag_structure.xlsx) of DAG structures has been created based on past Microsoft Azure traces. Width and Depth are determined based on probabilities of this sample.
+[^8]: A [data sample](https://github.com/icanforce/Orion-OSDI22/blob/main/Public_Dataset/dag_structure.xlsx) of DAG
+structures has been created based on past Microsoft Azure traces. Width and Depth are determined based on probabilities
+of this sample.
 
 [^9]: Required only when the Platform is `Dirigent`.
 
@@ -75,23 +78,24 @@ that the node on which you run InVitro has SSH access to the target node.
 ---
 
 # Dirigent configuration
-| Parameter name           | Data type | Possible values                                 | Default value | Description                                                                             |
-|--------------------------|-----------|-------------------------------------------------|---------------|-----------------------------------------------------------------------------------------|
-| Backend                  | string    | `containerd`, `firecracker`, `dandelion`        | `containerd`  | The backend used in Dirigent                                                            |
-| DirigentControlPlaneIP   | string    | N/A                                             | N/A           | IP address of the Dirigent control plane (for function deployment)                      |
-| BusyLoopOnSandboxStartup | bool      | true/false                                      | false         | Enable artificial delay on sandbox startup                                              |
-| PrepullMode              | string    | all_sync, all_async, one_sync, one_async, none  | none          | Prepull image before starting experiments sync or async                                 |
-| AsyncMode                | bool      | true/false                                      | false         | Enable asynchronous invocations in Dirigent                                             |
-| AsyncResponseURL         | string    | N/A                                             | N/A           | URL from which to collect invocation responses                                          |
-| AsyncWaitToCollectMin    | int       | >= 0                                            | 0             | Time after experiment ends after which to collect invocation results                    |
-| RpsImage                 | string    | N/A                                             | N/A           | Function image to use for RPS experiments                                               |
-| RpsRequestedGpu          | int       | >= 0                                            | 0             | Number of gpus requested from Dirigent                                                  |
-| RpsFile [^1]             | string    | N/A                                             | N/A           | If given the payload is read from this file                                             |
-| RpsDataSizeMB [^1]       | float64   | >= 0                                            | 0             | If no rps file is given this amount of random data is generated (same for all requests) |
-| Workflow [^2]            | bool      | true/false                                      | false         | Send workflow requests to Dirigent                                                      | 
-| WorkflowConfigPath [^3]  | string    | N/A                                             | N/A           | Path to the configuration file for the workflow requests (see below)                    | 
 
-[^1] Currently used only when requesting gpus (RpsRequestedGpu > 0) and ignored otherwise. 
+| Parameter name           | Data type | Possible values                                | Default value | Description                                                                             |
+|--------------------------|-----------|------------------------------------------------|---------------|-----------------------------------------------------------------------------------------|
+| Backend                  | string    | `containerd`, `firecracker`, `dandelion`       | `containerd`  | The backend used in Dirigent                                                            |
+| DirigentControlPlaneIP   | string    | N/A                                            | N/A           | IP address of the Dirigent control plane (for function deployment)                      |
+| BusyLoopOnSandboxStartup | bool      | true/false                                     | false         | Enable artificial delay on sandbox startup                                              |
+| PrepullMode              | string    | all_sync, all_async, one_sync, one_async, none | none          | Prepull image before starting experiments sync or async                                 |
+| AsyncMode                | bool      | true/false                                     | false         | Enable asynchronous invocations in Dirigent                                             |
+| AsyncResponseURL         | string    | N/A                                            | N/A           | URL from which to collect invocation responses                                          |
+| AsyncWaitToCollectMin    | int       | >= 0                                           | 0             | Time after experiment ends after which to collect invocation results                    |
+| RpsImage                 | string    | N/A                                            | N/A           | Function image to use for RPS experiments                                               |
+| RpsRequestedGpu          | int       | >= 0                                           | 0             | Number of gpus requested from Dirigent                                                  |
+| RpsFile [^1]             | string    | N/A                                            | N/A           | If given the payload is read from this file                                             |
+| RpsDataSizeMB [^1]       | float64   | >= 0                                           | 0             | If no rps file is given this amount of random data is generated (same for all requests) |
+| Workflow [^2]            | bool      | true/false                                     | false         | Send workflow requests to Dirigent                                                      | 
+| WorkflowConfigPath [^3]  | string    | N/A                                            | N/A           | Path to the configuration file for the workflow requests (see below)                    | 
+
+[^1] Currently used only when requesting gpus (RpsRequestedGpu > 0) and ignored otherwise.
 
 [^2] Only supported for backend `dandelion`.
 
@@ -100,6 +104,7 @@ that the node on which you run InVitro has SSH access to the target node.
 ---
 
 # Workflow configuration
+
 | Parameter name | Data type           | Description                                       |
 |----------------|---------------------|---------------------------------------------------|
 | Name           | string              | Name to be used in the registration request.      |
@@ -107,6 +112,7 @@ that the node on which you run InVitro has SSH access to the target node.
 | Compositions   | []CompositionConfig | Compositions defined in the workflow description. |
 
 ### WorkflowFunction
+
 | Parameter name | Data type | Description                               |
 |----------------|-----------|-------------------------------------------|
 | FunctionName   | string    | Function name used in the workflow.       |
@@ -115,6 +121,7 @@ that the node on which you run InVitro has SSH access to the target node.
 | NumRets        | int       | Number of output sets.                    |
 
 ### CompositionConfig
+
 | Parameter name | Data type  | Description                                                             |
 |----------------|------------|-------------------------------------------------------------------------|
 | Name           | string     | Composition name.                                                       |
