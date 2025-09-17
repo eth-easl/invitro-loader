@@ -3,7 +3,7 @@
     "Filters": [
       {
         "Protocol": "HTTP",
-        "XPath": "Header.Method",
+        "Path": "Header.Method",
         "AllowedValues": [
           "POST"
         ]
