@@ -54,8 +54,8 @@ func getHttp2Transport() *http2.Transport {
 	}
 }
 
-func getHttpsTransport(rootCAPath string) *http.Transport {
-	transport := &http.Transport{
+func getHttpsTransport(rootCAPath string) *http2.Transport {
+	transport := &http2.Transport{
 		TLSClientConfig: &tls.Config{
 			// because of self-signed certificates
 			InsecureSkipVerify: true,
