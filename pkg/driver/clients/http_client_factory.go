@@ -27,7 +27,7 @@ func CreateHTTPClient(timeout int, invokeProtocol string, rootCA string) *http.C
 		client.Transport = getHttpsTransport(rootCA)
 	case "grpc":
 	default:
-		logrus.Errorf("Invalid invoke protocol in the configuration file.")
+		logrus.Fatalf("Invalid invoke protocol in the configuration file.")
 	}
 
 	return client
