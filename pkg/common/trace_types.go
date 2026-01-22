@@ -72,7 +72,7 @@ type FunctionMemoryStats struct {
 	Percentile100 float64 `csv:"AverageAllocatedMb_pct100"`
 }
 
-type DirigentMetadata struct {
+type FunctionMetadata struct {
 	HashFunction        string   `json:"HashFunction"`
 	Image               string   `json:"Image"`
 	Port                int      `json:"Port"`
@@ -103,7 +103,8 @@ type Function struct {
 	InvocationStats  *FunctionInvocationStats
 	RuntimeStats     *FunctionRuntimeStats
 	MemoryStats      *FunctionMemoryStats
-	DirigentMetadata *DirigentMetadata
+	FunctionMetadata *FunctionMetadata
+	WorkflowMetadata *WorkflowMetadata
 
 	ColdStartBusyLoopMs int
 
@@ -113,9 +114,6 @@ type Function struct {
 	YAMLPath          string
 	PredeploymentPath []string
 	Specification     *FunctionSpecification
-
-	// used only for dirigent workflows
-	WorkflowMetadata *WorkflowMetadata
 
 	FirstInvocationFired chan bool
 }

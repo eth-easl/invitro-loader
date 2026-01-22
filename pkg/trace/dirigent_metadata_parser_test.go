@@ -1,8 +1,9 @@
 package trace
 
 import (
-	"github.com/vhive-serverless/loader/pkg/common"
 	"testing"
+
+	"github.com/vhive-serverless/loader/pkg/common"
 )
 
 func TestDirigentParserFromJSON(t *testing.T) {
@@ -21,10 +22,10 @@ func TestDirigentParserFromJSON(t *testing.T) {
 		},
 	}
 
-	parser := NewDirigentMetadataParser("test_data", functions, "", common.PlatformDirigent)
+	parser := NewFunctionMetadataParser("test_data", functions, "", common.PlatformDirigent)
 	parser.Parse()
 
-	d0 := functions[0].DirigentMetadata
+	d0 := functions[0].FunctionMetadata
 	if !(d0.HashFunction == "c13acdc7567b225971cef2416a3a2b03c8a4d8d154df48afe75834e2f5c59ddf" &&
 		d0.Image == "docker.io/vhiveease/relay:latest" &&
 		d0.Port == 50000 &&
@@ -39,7 +40,7 @@ func TestDirigentParserFromJSON(t *testing.T) {
 		t.Error("Unexpected results.")
 	}
 
-	d1 := functions[1].DirigentMetadata
+	d1 := functions[1].FunctionMetadata
 	if !(d1.HashFunction == "ae8a1640fa932024f59b38a0b001808b5c64612bd60c6f3eb80ba9461ba2d091" &&
 		d1.Image == "docker.io/cvetkovic/dirigent_grpc_function:latest" &&
 		d1.Port == 80 &&
@@ -71,10 +72,10 @@ func TestDirigentMetadataFromKnativeYAML(t *testing.T) {
 		},
 	}
 
-	parser := NewDirigentMetadataParser("test_data", functions, "test_data/service.yaml", common.PlatformKnative)
+	parser := NewFunctionMetadataParser("test_data", functions, "test_data/service.yaml", common.PlatformKnative)
 	parser.Parse()
 
-	d := functions[0].DirigentMetadata
+	d := functions[0].FunctionMetadata
 	if !(d.Image == "docker.io/cvetkovic/dirigent_trace_function:latest" &&
 		d.Port == 80 &&
 		d.Protocol == "tcp" &&

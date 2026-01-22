@@ -80,8 +80,8 @@ func createMemoryMap(runtime *[]common.FunctionMemoryStats) map[string]*common.F
 	return result
 }
 
-func createDirigentMetadataMap(metadata *[]common.DirigentMetadata) map[string]*common.DirigentMetadata {
-	result := make(map[string]*common.DirigentMetadata)
+func createDirigentMetadataMap(metadata *[]common.FunctionMetadata) map[string]*common.FunctionMetadata {
+	result := make(map[string]*common.FunctionMetadata)
 
 	for i := 0; i < len(*metadata); i++ {
 		result[(*metadata)[i].HashFunction] = &(*metadata)[i]

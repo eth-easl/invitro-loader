@@ -6,7 +6,7 @@ import (
 )
 
 func TestConvertKnativeYAMLToDirigentMetadata(t *testing.T) {
-	cfg := convertKnativeYamlToDirigentMetadata("test_data/service.yaml")
+	cfg := ConvertKnativeYamlToDirigentMetadata("test_data/service.yaml")
 
 	assert.Equal(t, cfg.Image, "docker.io/cvetkovic/dirigent_trace_function:latest")
 	assert.Equal(t, cfg.Port, 80)
