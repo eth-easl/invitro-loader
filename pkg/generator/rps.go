@@ -2,11 +2,12 @@ package generator
 
 import (
 	"fmt"
+	"math"
+	"math/rand"
+
 	"github.com/sirupsen/logrus"
 	"github.com/vhive-serverless/loader/pkg/common"
 	"github.com/vhive-serverless/loader/pkg/config"
-	"math"
-	"math/rand"
 )
 
 func generateFunctionByRPS(experimentDuration int, rpsTarget float64) common.IATArray {
@@ -112,17 +113,14 @@ func CreateRPSFunctions(cfg *config.LoaderConfiguration, dcfg *config.DirigentCo
 	busyLoopFor := ComputeBusyLoopPeriod(cfg.RpsMemoryMB)
 
 	if warmFunction != nil || warmFunctionCount != nil {
-		var dirigentMetadataWarm *common.DirigentMetadata
-		if dcfg != nil {
-			dirigentMetadataWarm = &common.DirigentMetadata{
-				Image:               dcfg.RpsImage,
-				Port:                80,
-				Protocol:            "tcp",
-				ScalingUpperBound:   1024,
-				ScalingLowerBound:   1,
-				IterationMultiplier: cfg.RpsIterationMultiplier,
-				IOPercentage:        0,
-			}
+		metadataWarm := &common.FunctionMetadata{
+			Image:               dcfg.RpsImage,
+			Port:                80,
+			Protocol:            "tcp",
+			ScalingUpperBound:   1024,
+			ScalingLowerBound:   1,
+			IterationMultiplier: cfg.RpsIterationMultiplier,
+			IOPercentage:        0,
 		}
 
 		result = append(result, &common.Function{
@@ -131,7 +129,7 @@ func CreateRPSFunctions(cfg *config.LoaderConfiguration, dcfg *config.DirigentCo
 			InvocationStats:  &common.FunctionInvocationStats{Invocations: warmFunctionCount},
 			RuntimeStats:     &common.FunctionRuntimeStats{Average: float64(cfg.RpsRuntimeMs)},
 			MemoryStats:      &common.FunctionMemoryStats{Percentile100: float64(cfg.RpsMemoryMB)},
-			DirigentMetadata: dirigentMetadataWarm,
+			FunctionMetadata: metadataWarm,
 
 			Specification: &common.FunctionSpecification{
 				IAT:                  warmFunction,
@@ -147,17 +145,14 @@ func CreateRPSFunctions(cfg *config.LoaderConfiguration, dcfg *config.DirigentCo
 	}
 
 	for i := 0; i < len(coldFunctions); i++ {
-		var dirigentMetadataCold *common.DirigentMetadata
-		if dcfg != nil {
-			dirigentMetadataCold = &common.DirigentMetadata{
-				Image:               dcfg.RpsImage,
-				Port:                80,
-				Protocol:            "tcp",
-				ScalingUpperBound:   1,
-				ScalingLowerBound:   0,
-				IterationMultiplier: cfg.RpsIterationMultiplier,
-				IOPercentage:        0,
-			}
+		metadataCold := &common.FunctionMetadata{
+			Image:               dcfg.RpsImage,
+			Port:                80,
+			Protocol:            "tcp",
+			ScalingUpperBound:   1,
+			ScalingLowerBound:   0,
+			IterationMultiplier: cfg.RpsIterationMultiplier,
+			IOPercentage:        0,
 		}
 
 		result = append(result, &common.Function{
@@ -165,7 +160,7 @@ func CreateRPSFunctions(cfg *config.LoaderConfiguration, dcfg *config.DirigentCo
 
 			InvocationStats:  &common.FunctionInvocationStats{Invocations: coldFunctionCount[i]},
 			MemoryStats:      &common.FunctionMemoryStats{Percentile100: float64(cfg.RpsMemoryMB)},
-			DirigentMetadata: dirigentMetadataCold,
+			FunctionMetadata: metadataCold,
 
 			Specification: &common.FunctionSpecification{
 				IAT:                  coldFunctions[i],

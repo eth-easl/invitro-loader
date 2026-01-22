@@ -2,21 +2,22 @@ package trace
 
 import (
 	"encoding/json"
-	log "github.com/sirupsen/logrus"
-	"github.com/vhive-serverless/loader/pkg/common"
 	"os"
 	"strings"
+
+	log "github.com/sirupsen/logrus"
+	"github.com/vhive-serverless/loader/pkg/common"
 )
 
-type DirigentMetadataParser struct {
+type FunctionMetadataParser struct {
 	directoryPath string
 	functions     []*common.Function
 	yamlPath      string
 	platform      string
 }
 
-func NewDirigentMetadataParser(directoryPath string, functions []*common.Function, yamlPath string, platform string) *DirigentMetadataParser {
-	return &DirigentMetadataParser{
+func NewFunctionMetadataParser(directoryPath string, functions []*common.Function, yamlPath string, platform string) *FunctionMetadataParser {
+	return &FunctionMetadataParser{
 		directoryPath: directoryPath,
 		functions:     functions,
 		yamlPath:      yamlPath,
@@ -24,7 +25,7 @@ func NewDirigentMetadataParser(directoryPath string, functions []*common.Functio
 	}
 }
 
-func readDirigentMetadataJSON(traceFile string, platform string) *[]common.DirigentMetadata {
+func readInvocationMetadataJSON(traceFile string, platform string) *[]common.FunctionMetadata {
 	if !strings.Contains(platform, common.PlatformDirigent) {
 		return nil
 	}
@@ -37,7 +38,7 @@ func readDirigentMetadataJSON(traceFile string, platform string) *[]common.Dirig
 		return nil
 	}
 
-	var metadata []common.DirigentMetadata
+	var metadata []common.FunctionMetadata
 	err = json.Unmarshal(data, &metadata)
 	if err != nil {
 		log.Fatal("Failed to parse trace runtime specification.")
@@ -46,21 +47,21 @@ func readDirigentMetadataJSON(traceFile string, platform string) *[]common.Dirig
 	return &metadata
 }
 
-func (dmp *DirigentMetadataParser) Parse() {
-	dirigentPath := dmp.directoryPath + "/dirigent.json"
-	dirigentMetadata := readDirigentMetadataJSON(dirigentPath, dmp.platform)
+func (dmp *FunctionMetadataParser) Parse() {
+	path := dmp.directoryPath + "/dirigent.json"
+	metadata := readInvocationMetadataJSON(path, dmp.platform)
 
-	var dirigentMetadataByHashFunction map[string]*common.DirigentMetadata
-	if dirigentMetadata != nil {
-		dirigentMetadataByHashFunction = createDirigentMetadataMap(dirigentMetadata)
+	var metadataByHashFunction map[string]*common.FunctionMetadata
+	if metadata != nil {
+		metadataByHashFunction = createDirigentMetadataMap(metadata)
 	}
 
 	for _, function := range dmp.functions {
-		if dirigentMetadata != nil {
-			function.DirigentMetadata = dirigentMetadataByHashFunction[function.InvocationStats.HashFunction]
+		if metadata != nil {
+			function.FunctionMetadata = metadataByHashFunction[function.InvocationStats.HashFunction]
 		} else if strings.Contains(strings.ToLower(dmp.platform), common.PlatformKnative) {
 			// values are not used for Knative so they are irrelevant
-			function.DirigentMetadata = convertKnativeYamlToDirigentMetadata(dmp.yamlPath)
+			function.FunctionMetadata = ConvertKnativeYamlToDirigentMetadata(dmp.yamlPath)
 		}
 	}
 }

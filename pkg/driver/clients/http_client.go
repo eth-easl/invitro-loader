@@ -40,15 +40,20 @@ func newHTTPInvoker(cfg *config.Configuration) *httpInvoker {
 	lcfg := cfg.LoaderConfiguration
 	dcfg := cfg.DirigentConfiguration
 
-	return &httpInvoker{
+	inv := &httpInvoker{
 		client:      CreateHTTPClient(lcfg.GRPCFunctionTimeoutSeconds, lcfg.InvokeProtocol, lcfg.RootCAPath),
 		loaderCfg:   lcfg,
 		dirigentCfg: dcfg,
 
-		isKnative:   strings.Contains(strings.ToLower(lcfg.Platform), common.PlatformKnative),
-		isDandelion: strings.Contains(strings.ToLower(dcfg.Backend), common.BackendDandelion),
-		isWorkflow:  dcfg.Workflow,
+		isKnative: strings.Contains(strings.ToLower(lcfg.Platform), common.PlatformKnative),
 	}
+
+	if dcfg != nil {
+		inv.isDandelion = strings.Contains(strings.ToLower(dcfg.Backend), common.BackendDandelion)
+		inv.isWorkflow = dcfg.Workflow
+	}
+
+	return inv
 }
 
 var payload []byte = nil
@@ -99,12 +104,14 @@ func CreateFilePayload(filePath string) *bytes.Buffer {
 
 func (i *httpInvoker) functionInvocationRequest(function *common.Function, runtimeSpec *common.RuntimeSpecification) *http.Request {
 	requestBody := &bytes.Buffer{}
-	if body := composeBusyLoopBody(function.Name, function.DirigentMetadata.Image, runtimeSpec.Runtime, function.DirigentMetadata.IterationMultiplier); i.isDandelion && body != nil {
-		requestBody = body
+	if i.isDandelion {
+		if body := composeBusyLoopBody(function.Name, function.FunctionMetadata.Image, runtimeSpec.Runtime, function.FunctionMetadata.IterationMultiplier); body != nil {
+			requestBody = body
+		}
 	}
 
 	// gpu rps requests
-	if i.dirigentCfg.RpsRequestedGpu > 0 {
+	if i.dirigentCfg != nil && i.dirigentCfg.RpsRequestedGpu > 0 {
 		ts := time.Now()
 		if i.dirigentCfg.RpsFile != "" {
 			requestBody = CreateFilePayload(i.dirigentCfg.RpsFile)
@@ -126,18 +133,18 @@ func (i *httpInvoker) functionInvocationRequest(function *common.Function, runti
 		return nil
 	}
 
-	// add system specific stuff
+	// Knative derives the Host/Authority header from the sslip.io DNS resolution
 	if !i.isKnative {
 		req.Host = function.Name
 	}
 
-	req.Header.Set("workload", function.DirigentMetadata.Image)
+	req.Header.Set("workload", function.FunctionMetadata.Image)
 	req.Header.Set("function", function.Name)
 	req.Header.Set("requested_cpu", strconv.Itoa(runtimeSpec.Runtime))
 	req.Header.Set("requested_memory", strconv.Itoa(runtimeSpec.Memory))
-	req.Header.Set("multiplier", strconv.Itoa(function.DirigentMetadata.IterationMultiplier))
-	req.Header.Set("io_percentage", strconv.Itoa(function.DirigentMetadata.IOPercentage))
-	if i.dirigentCfg.RpsRequestedGpu > 0 {
+	req.Header.Set("multiplier", strconv.Itoa(function.FunctionMetadata.IterationMultiplier))
+	req.Header.Set("io_percentage", strconv.Itoa(function.FunctionMetadata.IOPercentage))
+	if i.dirigentCfg != nil && i.dirigentCfg.RpsRequestedGpu > 0 {
 		req.Header.Add("Content-Type", contentType)
 	}
 
@@ -230,7 +237,7 @@ func (i *httpInvoker) Invoke(function *common.Function, runtimeSpec *common.Runt
 		if err != nil {
 			log.Warnf("Failed to deserialize Dandelion response - %v - %v", string(body), err)
 		}
-	} else if i.dirigentCfg.AsyncMode {
+	} else if i.dirigentCfg != nil && i.dirigentCfg.AsyncMode {
 		record.AsyncResponseID = string(body)
 	} else {
 		err = DeserializeDirigentResponse(body, record)

@@ -3,10 +3,6 @@ package deployment
 import (
 	"encoding/json"
 	"fmt"
-	log "github.com/sirupsen/logrus"
-	"github.com/vhive-serverless/loader/pkg/common"
-	"github.com/vhive-serverless/loader/pkg/config"
-	"github.com/vhive-serverless/loader/pkg/driver/clients"
 	"io"
 	"math/rand"
 	"net"
@@ -17,6 +13,11 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	log "github.com/sirupsen/logrus"
+	"github.com/vhive-serverless/loader/pkg/common"
+	"github.com/vhive-serverless/loader/pkg/config"
+	"github.com/vhive-serverless/loader/pkg/driver/clients"
 )
 
 type dirigentDeployer struct{}
@@ -50,7 +51,7 @@ func (d *dirigentDeployer) Deploy(cfg *config.Configuration) {
 		}
 		wfConfig := config.ReadWorkflowConfig(wfConfigPath)
 
-		dMetadata := cfg.Functions[0].DirigentMetadata
+		dMetadata := cfg.Functions[0].FunctionMetadata
 		if dMetadata == nil {
 			log.Fatalf("No Dirigent metadata for workflow %s", cfg.Functions[0].Name)
 			return
@@ -68,7 +69,7 @@ func (d *dirigentDeployer) Deploy(cfg *config.Configuration) {
 				CPURequestsMilli:     cfg.Functions[0].CPURequestsMilli,  // NOTE: using first function for now as
 				MemoryRequestsMiB:    cfg.Functions[0].MemoryRequestsMiB, // those values are the same for all functions
 				ColdStartBusyLoopMs:  cfg.Functions[0].ColdStartBusyLoopMs,
-				DirigentMetadata:     dMetadata,
+				FunctionMetadata:     dMetadata,
 				FirstInvocationFired: make(chan bool, 1),
 			}
 			deployDirigentFunction(
@@ -113,12 +114,12 @@ func (d *dirigentDeployer) Deploy(cfg *config.Configuration) {
 			go func(idx int) {
 				defer wg.Done()
 
-				if cfg.Functions[i].DirigentMetadata == nil {
+				if cfg.Functions[i].FunctionMetadata == nil {
 					log.Fatalf("No Dirigent metadata for function %s", cfg.Functions[i].Name)
 				}
 				deployDirigentFunction(
 					cfg.Functions[idx],
-					cfg.Functions[idx].DirigentMetadata.Image,
+					cfg.Functions[idx].FunctionMetadata.Image,
 					dirigentDeployerConfig.RegistrationServer,
 					cfg.DirigentConfiguration.BusyLoopOnSandboxStartup,
 					cfg.DirigentConfiguration.PrepullMode,
@@ -159,7 +160,7 @@ var checkClient = &http.Client{
 }
 
 func deployDirigentFunction(function *common.Function, imagePath string, controlPlaneAddress string, busyLoopOnColdStart bool, prepullMode string, requestedGpu int, serviceMeshConfig string) {
-	metadata := function.DirigentMetadata
+	metadata := function.FunctionMetadata
 
 	if metadata == nil {
 		log.Fatalf("No Dirigent metadata for function %s", function.Name)
@@ -184,7 +185,7 @@ func deployDirigentFunction(function *common.Function, imagePath string, control
 	}
 
 	if busyLoopOnColdStart {
-		payload["iteration_multiplier"] = []string{strconv.Itoa(function.DirigentMetadata.IterationMultiplier)}
+		payload["iteration_multiplier"] = []string{strconv.Itoa(function.FunctionMetadata.IterationMultiplier)}
 		payload["cold_start_busy_loop_ms"] = []string{strconv.Itoa(function.ColdStartBusyLoopMs)}
 	}
 
@@ -254,7 +255,7 @@ func checkForRegistration(controlPlaneAddress, functionName, prepullMode string)
 }
 
 func deployDirigentWorkflow(wf *common.Function, controlPlaneAddress string) []string {
-	metadata := wf.DirigentMetadata
+	metadata := wf.FunctionMetadata
 	if metadata == nil {
 		log.Fatalf("No Dirigent metadata for workflow %s", wf.Name)
 		return nil

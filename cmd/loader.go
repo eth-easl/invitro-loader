@@ -28,6 +28,7 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/vhive-serverless/loader/pkg/generator"
@@ -186,7 +187,7 @@ func runTraceMode(cfg *config.LoaderConfiguration, readIATFromFile bool, writeIA
 
 	functions = traceParser.Parse()
 	// Dirigent metadata parsing
-	dirigentMetadataParser := trace.NewDirigentMetadataParser(cfg.TracePath, functions, yamlPath, cfg.Platform)
+	dirigentMetadataParser := trace.NewFunctionMetadataParser(cfg.TracePath, functions, yamlPath, cfg.Platform)
 	dirigentMetadataParser.Parse()
 
 	log.Infof("Traces contain the following %d functions:\n", len(functions))
@@ -239,7 +240,16 @@ func runRPSMode(cfg *config.LoaderConfiguration, readIATFromFile bool, writeIATs
 	coldFunctions, coldStartCount := generator.GenerateColdStartFunctions(experimentDuration, coldStartRPS, cfg.RpsCooldownSeconds)
 
 	// loads dirigent config only if the platform is 'dirigent'
-	dirigentConfig := config.ReadDirigentConfig(cfg)
+	var dirigentConfig *config.DirigentConfig
+	if strings.Contains(cfg.Platform, common.PlatformKnative) {
+		yamlMetadata := trace.ConvertKnativeYamlToDirigentMetadata(yamlPath)
+		dirigentConfig = &config.DirigentConfig{
+			RpsImage: yamlMetadata.Image,
+		}
+		cfg.RpsIterationMultiplier = yamlMetadata.IterationMultiplier
+	} else {
+		dirigentConfig = config.ReadDirigentConfig(cfg)
+	}
 
 	experimentDriver := driver.NewDriver(&config.Configuration{
 		LoaderConfiguration: cfg,

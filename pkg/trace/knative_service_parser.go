@@ -1,11 +1,12 @@
 package trace
 
 import (
+	"os"
+	"strconv"
+
 	"github.com/sirupsen/logrus"
 	"github.com/vhive-serverless/loader/pkg/common"
 	"gopkg.in/yaml.v3"
-	"os"
-	"strconv"
 )
 
 func readKnativeYaml(path string) map[string]interface{} {
@@ -36,7 +37,7 @@ func getNodeByName(data []interface{}, key string) map[string]interface{} {
 	return nil
 }
 
-func convertKnativeYamlToDirigentMetadata(path string) *common.DirigentMetadata {
+func ConvertKnativeYamlToDirigentMetadata(path string) *common.FunctionMetadata {
 	cfg := readKnativeYaml(path)
 
 	r1 := cfg["spec"].(map[string]interface{})
@@ -64,7 +65,7 @@ func convertKnativeYamlToDirigentMetadata(path string) *common.DirigentMetadata 
 	ioPercentage := getNodeByName(env, "IO_PERCENTAGE")
 	ioPercentageInt, _ := strconv.Atoi(ioPercentage["value"].(string))
 
-	return &common.DirigentMetadata{
+	return &common.FunctionMetadata{
 		Image:               image,
 		Port:                portInt,
 		Protocol:            "tcp",
