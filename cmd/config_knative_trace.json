@@ -2,7 +2,7 @@
   "Seed": 42,
 
   "Platform": "Knative",
-  "ServiceMesh": "Istio",
+  "ServiceMesh": "",
   "InvokeProtocol" : "grpc",
   "YAMLSelector": "container",
   "EndpointPort": 80,
