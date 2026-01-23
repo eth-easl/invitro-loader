@@ -3,10 +3,6 @@ package deployment
 import (
 	"bytes"
 	"fmt"
-	"github.com/go-cmd/cmd"
-	log "github.com/sirupsen/logrus"
-	"github.com/vhive-serverless/loader/pkg/common"
-	"github.com/vhive-serverless/loader/pkg/config"
 	"math"
 	"os/exec"
 	"regexp"
@@ -14,6 +10,11 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+
+	"github.com/go-cmd/cmd"
+	log "github.com/sirupsen/logrus"
+	"github.com/vhive-serverless/loader/pkg/common"
+	"github.com/vhive-serverless/loader/pkg/config"
 )
 
 const (
@@ -146,6 +147,7 @@ func applyPerFunctionPolicies(serviceMesh ServiceMeshType, function *common.Func
 	if serviceMesh == IstioServiceMesh {
 		// NOTE: add the following command
 		// TODO: kubectl label namespace knative-serving default istio-injection=enabled --overwrite
+		// TODO: kubectl edit deployment activator -n knative-serving --------------- need to add sidecar.istio.io/inject: "true"
 		// TODO: kubectl rollout restart deployment/activator -n knative-serving
 		// TODO: kubectl apply -f https://raw.githubusercontent.com/istio/istio/release-1.20/samples/addons/extras/zipkin.yaml
 
