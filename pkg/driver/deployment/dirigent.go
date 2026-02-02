@@ -65,12 +65,11 @@ func (d *dirigentDeployer) Deploy(cfg *config.Configuration) {
 			dMetadata.NumArgs = wfFunc.NumArgs
 			dMetadata.NumRets = wfFunc.NumRets
 			tmpFunction := &common.Function{
-				Name:                 wfFunc.FunctionName,
-				CPURequestsMilli:     cfg.Functions[0].CPURequestsMilli,  // NOTE: using first function for now as
-				MemoryRequestsMiB:    cfg.Functions[0].MemoryRequestsMiB, // those values are the same for all functions
-				ColdStartBusyLoopMs:  cfg.Functions[0].ColdStartBusyLoopMs,
-				FunctionMetadata:     dMetadata,
-				FirstInvocationFired: make(chan bool, 1),
+				Name:                wfFunc.FunctionName,
+				CPURequestsMilli:    cfg.Functions[0].CPURequestsMilli,  // NOTE: using first function for now as
+				MemoryRequestsMiB:   cfg.Functions[0].MemoryRequestsMiB, // those values are the same for all functions
+				ColdStartBusyLoopMs: cfg.Functions[0].ColdStartBusyLoopMs,
+				FunctionMetadata:    dMetadata,
 			}
 			deployDirigentFunction(
 				tmpFunction,

@@ -114,8 +114,6 @@ type Function struct {
 	YAMLPath          string
 	PredeploymentPath []string
 	Specification     *FunctionSpecification
-
-	FirstInvocationFired chan bool
 }
 
 type Node struct {

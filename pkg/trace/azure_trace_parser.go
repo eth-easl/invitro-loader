@@ -110,8 +110,6 @@ func (p *AzureTraceParser) extractFunctions(invocations *[]common.FunctionInvoca
 			YAMLPath:        p.yamlPath,
 
 			ColdStartBusyLoopMs: generator.ComputeBusyLoopPeriod(generator.GenerateMemorySpec(gen, gen.Float64(), memoryByHashFunction[invocationStats.HashFunction])),
-
-			FirstInvocationFired: make(chan bool, 1),
 		}
 
 		result = append(result, function)
