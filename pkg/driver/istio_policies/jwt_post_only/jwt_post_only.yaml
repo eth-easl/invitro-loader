@@ -10,6 +10,7 @@ spec:
   jwtRules:
     - issuer: "testing@secure.istio.io"
       jwksUri: "https://raw.githubusercontent.com/istio/istio/release-1.26/security/tools/jwt/samples/jwks.json"
+      forwardOriginalToken: true
 ---
 apiVersion: security.istio.io/v1
 kind: AuthorizationPolicy
@@ -22,6 +23,16 @@ spec:
       app: $LABEL # warm-function-8507224959361645504-00001
   action: ALLOW
   rules:
+    - to:
+      - operation:
+          paths:
+            - "/healthz"
+            - "/ready"
+            - "/live"
+          methods: ["GET"]
     - from:
         - source:
-            requestPrincipals: ["testing@secure.istio.io/testing@secure.istio.io"]
+            requestPrincipals: ["*"]
+      to:
+        - operation:
+            methods: ["POST"]

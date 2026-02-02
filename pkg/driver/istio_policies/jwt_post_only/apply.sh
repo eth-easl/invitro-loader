@@ -7,5 +7,5 @@ export LABEL="$1-00001"
 export RA_POLICY_NAME="jwt-ra-$1"
 export AP_POLICY_NAME="jwt-ap-$1"
 
-cat $DIR/jwt.yaml | envsubst > $DIR/gen_${APP_NAME}_jwt.yaml
-kubectl apply -f $DIR/gen_${APP_NAME}_jwt.yaml
+cat $DIR/jwt_post_only.yaml | envsubst > $DIR/gen_${APP_NAME}_jwt_post_only.yaml
+kubectl apply -f $DIR/gen_${APP_NAME}_jwt_post_only.yaml

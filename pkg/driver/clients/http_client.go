@@ -138,6 +138,9 @@ func (i *httpInvoker) functionInvocationRequest(function *common.Function, runti
 		req.Host = function.Name
 	}
 
+	// For JWT authorization policy
+	req.Header.Set("Authorization", "Bearer "+JWTAuthorization)
+
 	req.Header.Set("workload", function.FunctionMetadata.Image)
 	req.Header.Set("function", function.Name)
 	req.Header.Set("requested_cpu", strconv.Itoa(runtimeSpec.Runtime))

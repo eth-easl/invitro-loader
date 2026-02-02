@@ -65,8 +65,6 @@ func (p *MapperTraceParser) extractFunctions(mapperOutput functionToProxy, deplo
 			MemoryStats:       memoryByHashFunction[hashFunction],
 			YAMLPath:          yamlPath,
 			PredeploymentPath: predeploymentPath,
-
-			FirstInvocationFired: make(chan bool, 1),
 		}
 
 		result = append(result, function)
