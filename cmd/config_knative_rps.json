@@ -3,7 +3,7 @@
 
   "Platform": "Knative",
   "ServiceMesh": "",
-  "InvokeProtocol" : "grpc",
+  "InvokeProtocol" : "http2",
   "YAMLSelector": "container",
   "EndpointPort": 80,
 
