@@ -48,10 +48,10 @@ type ExecutionRecordBase struct {
 	StartTime    int64  `csv:"startTime"`
 
 	// Measurements in microseconds
-	RequestedDuration           uint32 `csv:"requestedDuration"`
-	GRPCConnectionEstablishTime int64  `csv:"grpcConnEstablish"`
-	ResponseTime                int64  `csv:"responseTime"`
-	ActualDuration              uint32 `csv:"actualDuration"`
+	RequestedDuration           int64 `csv:"requestedDuration"`
+	GRPCConnectionEstablishTime int64 `csv:"grpcConnEstablish"`
+	ResponseTime                int64 `csv:"responseTime"`
+	ActualDuration              int64 `csv:"actualDuration"`
 
 	ConnectionTimeout bool `csv:"connectionTimeout"`
 	FunctionTimeout   bool `csv:"functionTimeout"`

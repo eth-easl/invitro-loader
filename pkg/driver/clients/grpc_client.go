@@ -26,6 +26,9 @@ package clients
 
 import (
 	"context"
+	"strings"
+	"time"
+
 	"github.com/google/uuid"
 	"github.com/sirupsen/logrus"
 	"github.com/vhive-serverless/loader/pkg/common"
@@ -36,8 +39,6 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/metadata"
-	"strings"
-	"time"
 
 	mc "github.com/vhive-serverless/loader/pkg/metric"
 )
@@ -57,9 +58,8 @@ func (i ExecutorRPC) Invoke(function *common.Function, runtimeSpec *common.Runti
 	executionCxt = metadata.AppendToOutgoingContext(executionCxt, "Authorization", "Bearer "+JWTAuthorization)
 
 	response, err := grpcClient.Execute(executionCxt, &proto.FaasRequest{
-		Message:           "nothing",
-		RuntimeInMilliSec: uint32(runtimeSpec.Runtime),
-		MemoryInMebiBytes: uint32(runtimeSpec.Memory),
+		Function:     function.Name,
+		RequestedCpu: runtimeSpec.Runtime,
 	})
 
 	if err != nil {
@@ -71,17 +71,17 @@ func (i ExecutorRPC) Invoke(function *common.Function, runtimeSpec *common.Runti
 		return false
 	}
 
-	record.Instance = extractInstanceName(response.GetMessage())
-	record.ActualDuration = response.DurationInMicroSec
+	record.Instance = extractInstanceName(response.GetFunction())
+	record.ActualDuration = response.GetExecutionTime() // microseconds
 
-	if strings.HasPrefix(response.GetMessage(), "FAILURE - mem_alloc") {
+	if strings.HasPrefix(response.GetStatus(), "FAILURE - mem_alloc") {
 		record.MemoryAllocationTimeout = true
 	} else {
-		record.ActualMemoryUsage = common.Kib2Mib(response.MemoryUsageInKb)
+		record.ActualMemoryUsage = common.Kib2Mib(0)
 	}
 
-	logrus.Tracef("(Replied)\t %s: %s, %.2f[ms], %d[MiB]", function.Name, response.Message,
-		float64(response.DurationInMicroSec)/1e3, common.Kib2Mib(response.MemoryUsageInKb))
+	logrus.Tracef("(Replied)\t %s: %s, %.2f[ms], %d[MiB]", response.GetFunction(), response.GetStatus(),
+		float64(response.GetExecutionTime())/1e3, common.Kib2Mib(0))
 
 	return true
 }
@@ -130,7 +130,7 @@ func (i *grpcInvoker) Invoke(function *common.Function, runtimeSpec *common.Runt
 
 	record := &mc.ExecutionRecord{
 		ExecutionRecordBase: mc.ExecutionRecordBase{
-			RequestedDuration: uint32(runtimeSpec.Runtime * 1e3),
+			RequestedDuration: int64(runtimeSpec.Runtime * 1e3),
 		},
 	}
 

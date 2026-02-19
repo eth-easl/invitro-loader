@@ -3,11 +3,12 @@ package clients
 import (
 	"encoding/json"
 	"fmt"
+	"io"
+	"sync"
+
 	log "github.com/sirupsen/logrus"
 	"github.com/vhive-serverless/loader/pkg/common"
 	mc "github.com/vhive-serverless/loader/pkg/metric"
-	"io"
-	"sync"
 )
 
 type awsLambdaInvoker struct {
@@ -26,7 +27,7 @@ func (i *awsLambdaInvoker) Invoke(function *common.Function, runtimeSpec *common
 	dataString := fmt.Sprintf(`{"RuntimeInMilliSec": %d, "MemoryInMebiBytes": %d}`, runtimeSpec.Runtime, runtimeSpec.Memory)
 	success, executionRecordBase, res := httpInvocation(dataString, function, i.announceDoneExe, false)
 
-	executionRecordBase.RequestedDuration = uint32(runtimeSpec.Runtime * 1e3)
+	executionRecordBase.RequestedDuration = int64(runtimeSpec.Runtime * 1e3)
 	record := &mc.ExecutionRecord{ExecutionRecordBase: *executionRecordBase}
 
 	if !success {
@@ -49,7 +50,7 @@ func (i *awsLambdaInvoker) Invoke(function *common.Function, runtimeSpec *common
 		return false, record
 	}
 
-	record.ActualDuration = httpResBody.DurationInMicroSec
+	record.ActualDuration = int64(httpResBody.DurationInMicroSec)
 	record.ActualMemoryUsage = common.Kib2Mib(httpResBody.MemoryUsageInKb)
 
 	logInvocationSummary(function, &record.ExecutionRecordBase, res)

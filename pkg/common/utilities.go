@@ -88,7 +88,7 @@ func Mib2Kib(numMb uint32) uint32 {
 	return numMb * 1024
 }
 
-func MinOf(vars ...int) int {
+func MinOf[T int | uint64](vars ...T) T {
 	min := vars[0]
 
 	for _, i := range vars {
@@ -100,7 +100,7 @@ func MinOf(vars ...int) int {
 	return min
 }
 
-func MaxOf(vars ...int) int {
+func MaxOf[T int | uint64](vars ...T) T {
 	max := vars[0]
 
 	for _, i := range vars {

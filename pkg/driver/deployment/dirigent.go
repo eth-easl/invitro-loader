@@ -184,7 +184,7 @@ func deployDirigentFunction(function *common.Function, imagePath string, control
 	}
 
 	if busyLoopOnColdStart {
-		payload["iteration_multiplier"] = []string{strconv.Itoa(function.FunctionMetadata.IterationMultiplier)}
+		payload["iteration_multiplier"] = []string{strconv.FormatUint(function.FunctionMetadata.IterationMultiplier, 10)}
 		payload["cold_start_busy_loop_ms"] = []string{strconv.Itoa(function.ColdStartBusyLoopMs)}
 	}
 

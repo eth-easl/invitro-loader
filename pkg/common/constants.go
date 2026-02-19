@@ -31,10 +31,10 @@ const (
 
 const (
 	// MinExecTimeMilli 1ms (min. billing unit of AWS)
-	MinExecTimeMilli = 1
+	MinExecTimeMilli = uint64(1)
 
 	// MaxExecTimeMilli 60s (avg. p96 from Wild)
-	MaxExecTimeMilli = 60e3
+	MaxExecTimeMilli = uint64(60_000)
 )
 
 const (

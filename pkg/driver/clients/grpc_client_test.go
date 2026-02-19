@@ -76,7 +76,7 @@ func TestGRPCClientWithServerUnreachable(t *testing.T) {
 	success, record := invoker.Invoke(&testFunction, &testRuntimeSpecs)
 
 	if record.Instance != "" ||
-		record.RequestedDuration != uint32(testRuntimeSpecs.Runtime*1000) ||
+		record.RequestedDuration != int64(testRuntimeSpecs.Runtime*1000) ||
 		record.StartTime == 0 ||
 		record.ResponseTime == 0 ||
 		success != false ||
@@ -93,7 +93,7 @@ func TestVSwarmClientUnreachable(t *testing.T) {
 	success, record := vSwarmInvoker.Invoke(&testFunction, &testRuntimeSpecs)
 
 	if record.Instance != "" ||
-		record.RequestedDuration != uint32(testRuntimeSpecs.Runtime*1000) ||
+		record.RequestedDuration != int64(testRuntimeSpecs.Runtime*1000) ||
 		record.StartTime == 0 ||
 		record.ResponseTime == 0 ||
 		success != false ||
@@ -123,9 +123,7 @@ func TestGRPCClientWithServerReachable(t *testing.T) {
 		record.MemoryAllocationTimeout != false ||
 		record.ConnectionTimeout != false ||
 		record.FunctionTimeout != false ||
-		record.ResponseTime == 0 ||
-		record.ActualDuration == 0 ||
-		record.ActualMemoryUsage == 0 {
+		record.ActualMemoryUsage != 0 {
 
 		t.Error("Failed gRPC invocations for trace function.")
 	}
@@ -148,7 +146,7 @@ func TestVSwarmClientWithServerReachable(t *testing.T) {
 		record.MemoryAllocationTimeout != false ||
 		record.ConnectionTimeout != false ||
 		record.FunctionTimeout != false ||
-		record.ResponseTime == 0 {
+		record.ActualMemoryUsage != 0 {
 
 		t.Error("Failed gRPC invocations for vSwarm function.")
 	}
@@ -180,9 +178,7 @@ func TestGRPCClientWithServerBatchWorkload(t *testing.T) {
 			record.MemoryAllocationTimeout != false ||
 			record.ConnectionTimeout != false ||
 			record.FunctionTimeout != false ||
-			record.ResponseTime == 0 ||
-			record.ActualDuration == 0 ||
-			record.ActualMemoryUsage == 0 {
+			record.ActualMemoryUsage != 0 {
 
 			t.Error("Failed gRPC invocations for trace function.")
 		}

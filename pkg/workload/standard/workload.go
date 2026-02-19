@@ -65,7 +65,7 @@ func (s *funcServer) Execute(_ context.Context, req *proto.FaasRequest) (*proto.
 	if serverSideCode == TraceFunction {
 		// Minimum execution time is AWS billing granularity - 1ms,
 		// as defined in SpecificationGenerator::generateExecutionSpecs
-		timeLeftMilliseconds := req.RuntimeInMilliSec
+		timeLeftMilliseconds := req.RequestedCpu
 		/*toAllocate := util.Mib2b(req.MemoryInMebiBytes - ContainerImageSizeMB)
 		if toAllocate < 0 {
 			toAllocate = 0
@@ -76,15 +76,16 @@ func (s *funcServer) Execute(_ context.Context, req *proto.FaasRequest) (*proto.
 		//memory := make([]byte, toAllocate)
 		// NOTE: the following statement to make sure the compiler does not treat the allocation as dead code
 		//log.Debugf("Allocated memory size: %d\n", len(memory))
-		msg = util.TraceFunctionExecution(start, uint32(IterationsMultiplier), timeLeftMilliseconds)
+		msg = util.TraceFunctionExecution(start, uint32(IterationsMultiplier), uint32(timeLeftMilliseconds))
 	} else {
 		msg = fmt.Sprintf("OK - EMPTY - %s", hostname)
 	}
 
 	return &proto.FaasReply{
-		Message:            msg,
-		DurationInMicroSec: uint32(time.Since(start).Microseconds()),
-		MemoryUsageInKb:    req.MemoryInMebiBytes * 1024,
+		Status:        msg,
+		Function:      req.Function,
+		MachineName:   "",
+		ExecutionTime: time.Since(start).Microseconds(),
 	}, nil
 }
 

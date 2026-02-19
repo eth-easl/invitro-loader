@@ -26,9 +26,10 @@ package config
 
 import (
 	"encoding/json"
-	"github.com/vhive-serverless/loader/pkg/common"
 	"os"
 	"strings"
+
+	"github.com/vhive-serverless/loader/pkg/common"
 
 	log "github.com/sirupsen/logrus"
 )
@@ -53,10 +54,10 @@ type LoaderConfiguration struct {
 
 	RpsTarget                   float64 `json:"RpsTarget"`
 	RpsColdStartRatioPercentage float64 `json:"RpsColdStartRatioPercentage"`
-	RpsCooldownSeconds          int     `json:"RpsCooldownSeconds"`
-	RpsRuntimeMs                int     `json:"RpsRuntimeMs"`
-	RpsMemoryMB                 int     `json:"RpsMemoryMB"`
-	RpsIterationMultiplier      int     `json:"RpsIterationMultiplier"`
+	RpsCooldownSeconds          uint64  `json:"RpsCooldownSeconds"`
+	RpsRuntimeMs                uint64  `json:"RpsRuntimeMs"`
+	RpsMemoryMB                 uint64  `json:"RpsMemoryMB"`
+	RpsIterationMultiplier      uint64  `json:"RpsIterationMultiplier"`
 
 	TracePath          string `json:"TracePath"`
 	Granularity        string `json:"Granularity"`
