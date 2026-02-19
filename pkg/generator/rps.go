@@ -74,7 +74,7 @@ func GenerateWarmStartFunction(experimentDuration int, rpsTarget float64) (commo
 }
 
 // GenerateColdStartFunctions It is recommended that the first 10% of cold starts are discarded from the experiment results for low cold start RPS.
-func GenerateColdStartFunctions(experimentDuration int, rpsTarget float64, cooldownSeconds int) ([]common.IATArray, [][]int) {
+func GenerateColdStartFunctions(experimentDuration int, rpsTarget float64, cooldownSeconds uint64) ([]common.IATArray, [][]int) {
 	iat := 1000000.0 / float64(rpsTarget) // ms
 	totalFunctions := int(math.Ceil(rpsTarget * float64(cooldownSeconds)))
 
@@ -174,7 +174,7 @@ func CreateRPSFunctions(cfg *config.LoaderConfiguration, dcfg *config.DirigentCo
 	return result
 }
 
-func createRuntimeSpecification(count int, runtime, memory int) common.RuntimeSpecificationArray {
+func createRuntimeSpecification(count int, runtime, memory uint64) common.RuntimeSpecificationArray {
 	var result common.RuntimeSpecificationArray
 	for i := 0; i < count; i++ {
 		result = append(result, common.RuntimeSpecification{

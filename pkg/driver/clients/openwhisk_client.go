@@ -50,7 +50,7 @@ func (i *openWhiskInvoker) Invoke(function *common.Function, runtimeSpec *common
 	success, executionRecordBase, res := httpInvocation(qs, function, i.announceDoneExe, true)
 	i.announceDoneExe.Wait() // To postpone querying OpenWhisk during the experiment for performance reasons (Issue 329: https://github.com/vhive-serverless/invitro/issues/329)
 
-	executionRecordBase.RequestedDuration = uint32(runtimeSpec.Runtime * 1e3)
+	executionRecordBase.RequestedDuration = int64(runtimeSpec.Runtime * 1e3)
 	record := &mc.ExecutionRecord{ExecutionRecordBase: *executionRecordBase}
 	if !success {
 		return false, record
@@ -77,7 +77,7 @@ func (i *openWhiskInvoker) Invoke(function *common.Function, runtimeSpec *common
 		return false, record
 	}
 
-	record.ActualDuration = activationMetadata.Duration * 1000 //ms to micro sec
+	record.ActualDuration = int64(activationMetadata.Duration * 1000) //ms to micro sec
 	/*record.StartType = activationMetadata.StartType
 	record.InitTime = activationMetadata.InitTime * 1000 //ms to micro sec
 	record.WaitTime = activationMetadata.WaitTime * 1000 //ms to micro sec*/
@@ -196,7 +196,7 @@ func httpInvocation(dataString string, function *common.Function, AnnounceDoneEx
 
 	record.Instance = deserializedResponse.Function
 	record.ResponseTime = time.Since(start).Microseconds()
-	record.ActualDuration = uint32(deserializedResponse.ExecutionTime)
+	record.ActualDuration = deserializedResponse.ExecutionTime
 
 	return true, record, resp
 }

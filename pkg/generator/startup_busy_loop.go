@@ -1,6 +1,6 @@
 package generator
 
-func ComputeBusyLoopPeriod(memory int) int {
+func ComputeBusyLoopPeriod(memory uint64) int {
 	// data for AWS from STeLLAR - IISWC'21
 	if memory <= 10 {
 		return 300

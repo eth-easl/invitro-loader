@@ -213,7 +213,9 @@ func (s *SpecificationGenerator) determineExecutionSpecSeedQuantiles() (float64,
 }
 
 // GenerateExecuteSpec is not thread safe as it could cause non-repeatable spec generation
-func GenerateExecuteSpec(gen *rand.Rand, runQtl float64, runStats *common.FunctionRuntimeStats) (runtime int) {
+func GenerateExecuteSpec(gen *rand.Rand, runQtl float64, runStats *common.FunctionRuntimeStats) uint64 {
+	var runtime int
+
 	switch {
 	case runQtl == 0:
 		runtime = int(runStats.Percentile0)
@@ -231,11 +233,13 @@ func GenerateExecuteSpec(gen *rand.Rand, runQtl float64, runStats *common.Functi
 		runtime = randIntBetween(gen, runStats.Percentile99, runStats.Percentile100)
 	}
 
-	return runtime
+	return uint64(runtime)
 }
 
 // GenerateMemorySpec is not thread safe as it could cause non-repeatable spec generation
-func GenerateMemorySpec(gen *rand.Rand, memQtl float64, memStats *common.FunctionMemoryStats) (memory int) {
+func GenerateMemorySpec(gen *rand.Rand, memQtl float64, memStats *common.FunctionMemoryStats) uint64 {
+	var memory int
+
 	switch {
 	case memQtl <= 0.01:
 		memory = int(memStats.Percentile1)
@@ -255,7 +259,7 @@ func GenerateMemorySpec(gen *rand.Rand, memQtl float64, memStats *common.Functio
 		memory = randIntBetween(gen, memStats.Percentile99, memStats.Percentile100)
 	}
 
-	return memory
+	return uint64(memory)
 }
 
 func (s *SpecificationGenerator) generateExecutionSpecs(function *common.Function) common.RuntimeSpecification {

@@ -3,14 +3,15 @@ package clients
 import (
 	"bytes"
 	"fmt"
-	"github.com/sirupsen/logrus"
-	"github.com/vhive-serverless/loader/pkg/common"
-	"github.com/vhive-serverless/loader/pkg/metric"
-	"go.mongodb.org/mongo-driver/bson"
 	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/sirupsen/logrus"
+	"github.com/vhive-serverless/loader/pkg/common"
+	"github.com/vhive-serverless/loader/pkg/metric"
+	"go.mongodb.org/mongo-driver/bson"
 )
 
 type InputItem struct {
@@ -57,7 +58,7 @@ type DandelionDeserializeResponse struct {
 	return bytes.NewBuffer(body)
 }*/
 
-func composeBusyLoopBody(functionName, image string, runtime, iterations int) *bytes.Buffer {
+func composeBusyLoopBody(functionName, image string, runtime, iterations uint64) *bytes.Buffer {
 	request := DandelionRequest{
 		Name: functionName,
 		Sets: []InputSet{

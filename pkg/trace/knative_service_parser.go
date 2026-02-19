@@ -60,7 +60,7 @@ func ConvertKnativeYamlToDirigentMetadata(path string) *common.FunctionMetadata 
 
 	env := containers["env"].([]interface{})
 	iterationMultiplier := getNodeByName(env, "ITERATIONS_MULTIPLIER")
-	iterationMultiplierInt, _ := strconv.Atoi(iterationMultiplier["value"].(string))
+	iterationMultiplierInt, _ := strconv.ParseUint(iterationMultiplier["value"].(string), 10, 64)
 
 	ioPercentage := getNodeByName(env, "IO_PERCENTAGE")
 	ioPercentageInt, _ := strconv.Atoi(ioPercentage["value"].(string))

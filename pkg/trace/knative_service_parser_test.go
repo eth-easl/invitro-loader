@@ -1,8 +1,9 @@
 package trace
 
 import (
-	"github.com/stretchr/testify/assert"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
 )
 
 func TestConvertKnativeYAMLToDirigentMetadata(t *testing.T) {
@@ -13,6 +14,6 @@ func TestConvertKnativeYAMLToDirigentMetadata(t *testing.T) {
 	assert.Equal(t, cfg.Protocol, "tcp")
 	assert.Equal(t, cfg.ScalingUpperBound, 200)
 	assert.Equal(t, cfg.ScalingLowerBound, 10)
-	assert.Equal(t, cfg.IterationMultiplier, 102)
+	assert.Equal(t, cfg.IterationMultiplier, uint64(102))
 	assert.Equal(t, cfg.IOPercentage, 50)
 }

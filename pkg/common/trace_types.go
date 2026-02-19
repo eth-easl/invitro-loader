@@ -79,7 +79,7 @@ type FunctionMetadata struct {
 	Protocol            string   `json:"Protocol"`
 	ScalingUpperBound   int      `json:"ScalingUpperBound"`
 	ScalingLowerBound   int      `json:"ScalingLowerBound"`
-	IterationMultiplier int      `json:"IterationMultiplier"`
+	IterationMultiplier uint64   `json:"IterationMultiplier"`
 	IOPercentage        int      `json:"IOPercentage"`
 	EnvVars             []string `json:"EnvVars"`
 	ProgramArgs         []string `json:"ProgramArgs"`

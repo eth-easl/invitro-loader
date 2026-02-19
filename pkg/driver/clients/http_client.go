@@ -143,9 +143,9 @@ func (i *httpInvoker) functionInvocationRequest(function *common.Function, runti
 
 	req.Header.Set("workload", function.FunctionMetadata.Image)
 	req.Header.Set("function", function.Name)
-	req.Header.Set("requested_cpu", strconv.Itoa(runtimeSpec.Runtime))
-	req.Header.Set("requested_memory", strconv.Itoa(runtimeSpec.Memory))
-	req.Header.Set("multiplier", strconv.Itoa(function.FunctionMetadata.IterationMultiplier))
+	req.Header.Set("requested_cpu", strconv.FormatUint(runtimeSpec.Runtime, 10))
+	req.Header.Set("requested_memory", strconv.FormatUint(runtimeSpec.Memory, 10))
+	req.Header.Set("multiplier", strconv.FormatUint(function.FunctionMetadata.IterationMultiplier, 10))
 	req.Header.Set("io_percentage", strconv.Itoa(function.FunctionMetadata.IOPercentage))
 	if i.dirigentCfg != nil && i.dirigentCfg.RpsRequestedGpu > 0 {
 		req.Header.Add("Content-Type", contentType)
@@ -181,7 +181,7 @@ func (i *httpInvoker) Invoke(function *common.Function, runtimeSpec *common.Runt
 
 	record := &mc.ExecutionRecord{
 		ExecutionRecordBase: mc.ExecutionRecordBase{
-			RequestedDuration: uint32(runtimeSpec.Runtime * 1e3),
+			RequestedDuration: int64(runtimeSpec.Runtime * 1e3),
 		},
 	}
 	start := time.Now()
@@ -271,7 +271,7 @@ func DeserializeDirigentResponse(body []byte, record *mc.ExecutionRecord) error 
 	}
 
 	record.Instance = deserializedResponse.Function
-	record.ActualDuration = uint32(deserializedResponse.ExecutionTime)
+	record.ActualDuration = deserializedResponse.ExecutionTime
 
 	return nil
 }

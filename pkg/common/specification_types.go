@@ -33,8 +33,8 @@ type IATArray []float64
 type ProbabilisticDuration []float64
 
 type RuntimeSpecification struct {
-	Runtime int
-	Memory  int
+	Runtime uint64
+	Memory  uint64
 }
 
 type RuntimeSpecificationArray []RuntimeSpecification

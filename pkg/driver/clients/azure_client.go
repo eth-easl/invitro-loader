@@ -30,7 +30,7 @@ func (i *azureFunctionsInvoker) Invoke(function *common.Function, runtimeSpec *c
 	dataString := fmt.Sprintf(`{"RuntimeInMilliSec": %d, "MemoryInMebiBytes": %d}`, runtimeSpec.Runtime, runtimeSpec.Memory)
 	success, executionRecordBase, res, bodyBytes := azureHttpInvocation(dataString, function)
 
-	executionRecordBase.RequestedDuration = uint32(runtimeSpec.Runtime * 1e3)
+	executionRecordBase.RequestedDuration = int64(runtimeSpec.Runtime * 1e3)
 	record := &mc.ExecutionRecord{ExecutionRecordBase: *executionRecordBase}
 
 	if !success {
@@ -45,7 +45,7 @@ func (i *azureFunctionsInvoker) Invoke(function *common.Function, runtimeSpec *c
 		return false, record
 	}
 
-	record.ActualDuration = httpResBody.DurationInMicroSec
+	record.ActualDuration = int64(httpResBody.DurationInMicroSec)
 	record.ActualMemoryUsage = common.Kib2Mib(httpResBody.MemoryUsageInKb)
 
 	logInvocationSummary(function, &record.ExecutionRecordBase, res)
@@ -120,7 +120,7 @@ func azureHttpInvocation(dataString string, function *common.Function) (bool, *m
 
 	record.Instance = deserializedResponse.Function
 	record.ResponseTime = time.Since(start).Microseconds()
-	record.ActualDuration = uint32(deserializedResponse.ExecutionTime)
+	record.ActualDuration = deserializedResponse.ExecutionTime
 
 	return true, record, resp, bodyBytes
 }
