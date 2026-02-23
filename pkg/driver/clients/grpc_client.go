@@ -71,7 +71,7 @@ func (i ExecutorRPC) Invoke(function *common.Function, runtimeSpec *common.Runti
 		return false
 	}
 
-	record.Instance = extractInstanceName(response.GetFunction())
+	record.Instance = extractInstanceName(response.GetMachineName())
 	record.ActualDuration = response.GetExecutionTime() // microseconds
 
 	if strings.HasPrefix(response.GetStatus(), "FAILURE - mem_alloc") {

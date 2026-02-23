@@ -270,7 +270,7 @@ func DeserializeDirigentResponse(body []byte, record *mc.ExecutionRecord) error 
 		return err
 	}
 
-	record.Instance = deserializedResponse.Function
+	record.Instance = deserializedResponse.MachineName
 	record.ActualDuration = deserializedResponse.ExecutionTime
 
 	return nil
