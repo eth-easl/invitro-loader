@@ -4,13 +4,14 @@ import (
 	"context"
 	"crypto/tls"
 	"crypto/x509"
-	"github.com/sirupsen/logrus"
-	"golang.org/x/net/http2"
 	"log"
 	"net"
 	"net/http"
 	"os"
 	"time"
+
+	"github.com/sirupsen/logrus"
+	"golang.org/x/net/http2"
 )
 
 func CreateHTTPClient(timeout int, invokeProtocol string, rootCA string) *http.Client {
@@ -57,6 +58,7 @@ func getHttp2Transport() *http2.Transport {
 func getHttpsTransport(rootCAPath string) *http2.Transport {
 	transport := &http2.Transport{
 		TLSClientConfig: &tls.Config{
+			NextProtos: []string{"h2"},
 			// because of self-signed certificates
 			InsecureSkipVerify: true,
 		},
