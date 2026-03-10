@@ -46,6 +46,7 @@ type ExecutionRecordBase struct {
 	Instance     string `csv:"instance"`
 	InvocationID string `csv:"invocationID"`
 	StartTime    int64  `csv:"startTime"`
+	FunctionID   string `csv:"functionID"`
 
 	// Measurements in microseconds
 	RequestedDuration           int64 `csv:"requestedDuration"`

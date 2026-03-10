@@ -182,6 +182,7 @@ func (i *httpInvoker) Invoke(function *common.Function, runtimeSpec *common.Runt
 	record := &mc.ExecutionRecord{
 		ExecutionRecordBase: mc.ExecutionRecordBase{
 			RequestedDuration: int64(runtimeSpec.Runtime * 1e3),
+			FunctionID:        function.Name,
 		},
 	}
 	start := time.Now()

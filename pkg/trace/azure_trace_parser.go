@@ -133,8 +133,7 @@ func (p *AzureTraceParser) Parse() []*common.Function {
 func parseInvocationTrace(traceFile string, traceDuration int) *[]common.FunctionInvocationStats {
 	log.Infof("Parsing function invocation trace %s (duration: %d min)", traceFile, traceDuration)
 
-	// Fit duration on (0, 1440] interval
-	traceDuration = common.MaxOf(common.MinOf(traceDuration, 1440), 1)
+	traceDuration = common.MaxOf(traceDuration, 1)
 
 	var result []common.FunctionInvocationStats
 
