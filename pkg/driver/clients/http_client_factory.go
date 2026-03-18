@@ -8,6 +8,7 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/sirupsen/logrus"
@@ -19,7 +20,11 @@ func CreateHTTPClient(timeout int, invokeProtocol string, rootCA string) *http.C
 		Timeout: time.Duration(timeout) * time.Second,
 	}
 
-	switch invokeProtocol {
+	switch strings.ToLower(invokeProtocol) {
+	case "http":
+		v1 := getHttp1Transport(timeout)
+		v2 := getHttp2Transport()
+		client.Transport = newAutoHTTPTransport(v1, v2)
 	case "http1":
 		client.Transport = getHttp1Transport(timeout)
 	case "http2":
@@ -32,6 +37,23 @@ func CreateHTTPClient(timeout int, invokeProtocol string, rootCA string) *http.C
 	}
 
 	return client
+}
+
+type RoundTripperFunc func(*http.Request) (*http.Response, error)
+
+// RoundTrip implements http.RoundTripper.
+func (rt RoundTripperFunc) RoundTrip(r *http.Request) (*http.Response, error) {
+	return rt(r)
+}
+
+func newAutoHTTPTransport(v1, v2 http.RoundTripper) http.RoundTripper {
+	return RoundTripperFunc(func(r *http.Request) (*http.Response, error) {
+		t := v1
+		if r.ProtoMajor == 2 {
+			t = v2
+		}
+		return t.RoundTrip(r)
+	})
 }
 
 func getHttp1Transport(timeout int) *http.Transport {
