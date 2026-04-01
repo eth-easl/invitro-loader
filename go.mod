@@ -1,15 +1,12 @@
 module github.com/vhive-serverless/loader
 
-go 1.22.7
-
-toolchain go1.22.9
+go 1.25.0
 
 require (
 	github.com/gocarina/gocsv v0.0.0-20211203214250-4735fba0c1d9
-	github.com/golang/protobuf v1.5.4
 	github.com/sfreiberg/simplessh v0.0.0-20220719182921-185eafd40485
 	github.com/sirupsen/logrus v1.9.3
-	golang.org/x/sys v0.30.0
+	golang.org/x/sys v0.42.0
 	gonum.org/v1/gonum v0.15.1
 	gonum.org/v1/plot v0.15.0
 	google.golang.org/grpc v1.68.0
@@ -59,5 +56,5 @@ require (
 	go.opentelemetry.io/otel/trace v1.28.0 // indirect
 	golang.org/x/net v0.35.0
 	golang.org/x/text v0.22.0 // indirect
-	google.golang.org/protobuf v1.34.2 // indirect
+	google.golang.org/protobuf v1.34.2
 )
