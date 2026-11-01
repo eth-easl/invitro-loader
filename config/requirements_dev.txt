@@ -36,4 +36,4 @@ ubuntu-advantage-tools==20.3
 ufw==0.36
 unattended-upgrades==0.1
 urllib3==2.3.0
-webencodings==0.5.1
+webencodings==0.6.1
